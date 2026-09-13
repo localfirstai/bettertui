@@ -1,0 +1,156 @@
+---
+import { getCollection, render } from "astro:content";
+import Footer from "../../components/Footer.astro";
+import Navbar from "../../components/Navbar.astro";
+import StructuredData from "../../components/seo/StructuredData.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { OG_DEFAULT_IMAGE, SITE_NAME, SITE_URL } from "../../lib/constants";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const canonical = `/blog/${post.id}/`;
+const url = new URL(canonical, SITE_URL).href;
+const image = post.data.image ?? OG_DEFAULT_IMAGE;
+const modified = post.data.updatedDate ?? post.data.pubDate;
+
+const formatDate = (date) =>
+  date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.data.title,
+  description: post.data.description,
+  mainEntityOfPage: url,
+  image: new URL(image, SITE_URL).href,
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: modified.toISOString(),
+  author: {
+    "@type": "Person",
+    name: post.data.author,
+  },
+  publisher: {
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: new URL("/brand-logo.png", SITE_URL).href,
+  },
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  canonical={canonical}
+  image={image}
+  type="article"
+  publishedTime={post.data.pubDate.toISOString()}
+  modifiedTime={modified.toISOString()}
+>
+  <StructuredData slot="head" data={schema} />
+  <Navbar />
+  <main class="pt-16">
+    <article class="container py-24">
+      <div class="mx-auto max-w-2xl">
+        <header class="mb-10 border-b border-border pb-8">
+          <p class="mb-3 font-mono text-xs font-medium uppercase tracking-wider text-terminal">
+            Blog
+          </p>
+          <h1 class="mb-4 text-4xl font-bold tracking-tight text-balance">{post.data.title}</h1>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span>{post.data.author}</span>
+            <span aria-hidden="true">·</span>
+            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+            {
+              post.data.updatedDate && (
+                <span>
+                  Updated <time datetime={post.data.updatedDate.toISOString()}>
+                    {formatDate(post.data.updatedDate)}
+                  </time>
+                </span>
+              )
+            }
+          </div>
+        </header>
+
+        <div class="post-content">
+          <Content />
+        </div>
+      </div>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .post-content :global(h2) {
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .post-content :global(h3) {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .post-content :global(p) {
+    margin-bottom: 1.25rem;
+    line-height: 1.75;
+  }
+  .post-content :global(ul),
+  .post-content :global(ol) {
+    margin-bottom: 1.25rem;
+    padding-left: 1.5rem;
+  }
+  .post-content :global(ul) {
+    list-style: disc;
+  }
+  .post-content :global(ol) {
+    list-style: decimal;
+  }
+  .post-content :global(li) {
+    margin-bottom: 0.5rem;
+  }
+  .post-content :global(a) {
+    color: var(--terminal);
+    text-underline-offset: 2px;
+  }
+  .post-content :global(a:hover) {
+    text-decoration: underline;
+  }
+  .post-content :global(code) {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.875em;
+  }
+  .post-content :global(pre) {
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    padding: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  .post-content :global(blockquote) {
+    margin-bottom: 1.25rem;
+    border-left: 2px solid var(--terminal);
+    padding-left: 1rem;
+    color: var(--muted-foreground);
+  }
+  .post-content :global(img) {
+    margin-bottom: 1.5rem;
+    border-radius: 0.75rem;
+  }
+</style>

@@ -1,29 +1,65 @@
 ---
+import { getCollection } from "astro:content";
 import Footer from "../../components/Footer.astro";
 import Navbar from "../../components/Navbar.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import "../../styles/global.css";
+
+const posts = (await getCollection("blog")).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const formatDate = (date) =>
+  date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 ---
 
-<BaseLayout title="Blog">
+<BaseLayout
+  title="BetterTUI Blog — Terminal UI Guides & Release Notes"
+  description="Updates, guides, and deep dives on building terminal interfaces with BetterTUI — the Rust-backed terminal UI framework for Node.js."
+>
   <Navbar />
   <main class="container py-24">
     <div class="mx-auto max-w-2xl">
-      <h1 class="mb-8 text-4xl font-bold">Blog</h1>
-      <p class="mb-12 text-text-muted">
-        Updates, guides, and deep dives on BetterTUI.
-      </p>
+      <header class="mb-12">
+        <h1 class="mb-4 text-4xl font-bold tracking-tight">BetterTUI Blog</h1>
+        <p class="text-lg text-muted-foreground">
+          Updates, guides, and deep dives on building terminal interfaces with BetterTUI.
+        </p>
+      </header>
+
+      {
+        posts.length === 0 && (
+          <p class="rounded-xl border border-border bg-surface p-6 text-muted-foreground">
+            No posts yet — the first one is in the works. Follow the{" "}
+            <a href="/rss.xml" class="underline underline-offset-2 hover:text-foreground">
+              RSS feed
+            </a>{" "}
+            to catch it.
+          </p>
+        )
+      }
 
       <div class="space-y-8">
-        <article class="rounded-xl border border-border bg-surface p-6 transition-all hover:border-primary/50">
-          <div class="mb-2 flex items-center gap-2">
-            <time class="text-sm text-text-subtle">Coming Soon</time>
-          </div>
-          <h2 class="mb-2 text-xl font-semibold">Introducing BetterTUI</h2>
-          <p class="text-text-muted">
-            Why we built a terminal UI framework with a Rust engine and React bindings.
-          </p>
-        </article>
+        {
+          posts.map((post) => (
+            <article class="rounded-xl border border-border bg-surface p-6 transition-all hover:border-primary/50">
+              <time
+                class="text-sm text-text-subtle"
+                datetime={post.data.pubDate.toISOString()}
+              >
+                {formatDate(post.data.pubDate)}
+              </time>
+              <h2 class="mb-2 mt-2 text-xl font-semibold">
+                <a
+                  href={`/blog/${post.id}/`}
+                  class="transition-colors hover:text-terminal"
+                >
+                  {post.data.title}
+                </a>
+              </h2>
+              <p class="text-text-muted">{post.data.description}</p>
+            </article>
+          ))
+        }
       </div>
     </div>
   </main>

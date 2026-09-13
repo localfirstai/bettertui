@@ -1,6 +1,13 @@
 ---
-import { GITHUB_DISCUSSIONS_URL } from "@lib/constants";
-import { BugIcon, GitForkIcon, HeartIcon, PackageIcon, TrophyIcon, WarningIcon } from "@phosphor-icons/react";
+import { GITHUB_DISCUSSIONS_URL, GITHUB_ISSUES_URL } from "@lib/constants";
+import {
+  BugIcon,
+  GitForkIcon,
+  HeartIcon,
+  PackageIcon,
+  TrophyIcon,
+  WarningIcon,
+} from "@phosphor-icons/react";
 
 const problems = [
   {
@@ -172,7 +179,9 @@ const comparisons = [
         </p>
         <div class="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a
-            href="/roadmap"
+            href={GITHUB_ISSUES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             class="rounded-md border border-amber-400/40 px-4 py-2 text-sm font-medium text-amber-600 transition-colors hover:bg-amber-400/10 dark:border-amber-400/30 dark:text-amber-400"
           >
             View Roadmap →

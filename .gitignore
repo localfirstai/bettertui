@@ -55,3 +55,6 @@ packages/core/crates/engine/*.node
 # Adhoc
 .plan
 logs/
+
+# Agent/tool scratch files
+.tmp*

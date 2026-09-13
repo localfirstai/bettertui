@@ -1,23 +1,36 @@
 ---
+import SeoHead from "@components/seo/SeoHead.astro";
+import { SITE_DESCRIPTION, SITE_NAME } from "@lib/constants";
 import "../styles/global.css";
 
 interface Props {
+  /** Page title. The site name is appended unless this IS the site name or the home title. */
   title: string;
   description?: string;
+  /** Path or absolute URL. Defaults to the current route. */
+  canonical?: string;
+  /** Path or absolute URL of the social image. Defaults to /og-default.png. */
   image?: string;
-  canonicalURL?: string;
+  imageAlt?: string;
+  type?: "website" | "article";
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
 }
 
 const {
   title,
-  description = "Build beautiful, interactive terminal user interfaces with React, SolidJS, Astro, and more. TypeScript-first. Zero runtime overhead.",
-  image = "/og-default.png",
-  canonicalURL,
+  description = SITE_DESCRIPTION,
+  canonical,
+  image,
+  imageAlt,
+  type,
+  noindex,
+  publishedTime,
+  modifiedTime,
 } = Astro.props;
 
-const siteTitle = "BetterTUI";
-const fullTitle = title === siteTitle ? title : `${title} | ${siteTitle}`;
-const currentURL = canonicalURL || Astro.url.href;
+const rssUrl = new URL("rss.xml", Astro.site).href;
 ---
 
 <!doctype html>
@@ -25,26 +38,34 @@ const currentURL = canonicalURL || Astro.url.href;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
+
+    <SeoHead
+      title={title}
+      description={description}
+      canonical={canonical}
+      image={image}
+      imageAlt={imageAlt}
+      type={type}
+      noindex={noindex}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+    />
+
     <meta name="generator" content={Astro.generator} />
 
-    <title>{fullTitle}</title>
-
-    <link rel="canonical" href={currentURL} />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={currentURL} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(image, Astro.site)} />
-    <meta property="og:site_name" content={siteTitle} />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL(image, Astro.site)} />
-
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE_NAME}
+      href={rssUrl}
+    />
+
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020309" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -67,6 +88,8 @@ const currentURL = canonicalURL || Astro.url.href;
     </script>
 
     <script is:inline defer src="/theme-sync.js"></script>
+
+    <slot name="head" />
   </head>
   <body class="min-h-screen bg-background text-foreground antialiased">
     <slot />

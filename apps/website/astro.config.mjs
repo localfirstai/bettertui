@@ -6,7 +6,12 @@ import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
-import { GITHUB_URL } from "./src/lib/constants.ts";
+import {
+  GITHUB_URL,
+  OG_DEFAULT_IMAGE,
+  OG_DEFAULT_IMAGE_ALT,
+  SITE_URL,
+} from "./src/lib/constants.ts";
 
 /** Copies the pagefind index from `dist/` into `public/` so Vite serves it in dev mode. */
 function devSearchSync() {
@@ -35,6 +40,7 @@ function devSearchSync() {
 
 export default defineConfig({
   site: "https://bettertui.dev",
+  trailingSlash: "always",
   integrations: [
     starlight({
       title: "BetterTUI",
@@ -44,7 +50,40 @@ export default defineConfig({
         alt: "BetterTUI",
       },
       customCss: ["./src/styles/docs.css"],
-      head: [{ tag: "script", attrs: { defer: true, src: "/theme-sync.js" } }],
+      head: [
+        { tag: "script", attrs: { defer: true, src: "/theme-sync.js" } },
+        {
+          tag: "meta",
+          attrs: {
+            name: "robots",
+            content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+          },
+        },
+        {
+          tag: "meta",
+          attrs: {
+            property: "og:image",
+            content: `${SITE_URL}${OG_DEFAULT_IMAGE}`,
+          },
+        },
+        {
+          tag: "meta",
+          attrs: { property: "og:image:alt", content: OG_DEFAULT_IMAGE_ALT },
+        },
+        { tag: "meta", attrs: { property: "og:image:width", content: "1200" } },
+        { tag: "meta", attrs: { property: "og:image:height", content: "630" } },
+        {
+          tag: "meta",
+          attrs: { property: "og:image:type", content: "image/png" },
+        },
+        {
+          tag: "meta",
+          attrs: {
+            name: "twitter:image",
+            content: `${SITE_URL}${OG_DEFAULT_IMAGE}`,
+          },
+        },
+      ],
       social: [{ icon: "github", label: "GitHub", href: GITHUB_URL }],
       sidebar: [
         {

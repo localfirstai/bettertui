@@ -1,0 +1,83 @@
+---
+interface Props {
+  text: string;
+  class?: string;
+  label?: string;
+}
+
+const { text, class: className, label = "Copy command" } = Astro.props;
+
+const buttonClass =
+  "inline-flex h-9 w-9 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring hover:bg-accent hover:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0";
+---
+
+<button
+  type="button"
+  data-copy-button
+  data-copy-text={text}
+  aria-label={label}
+  class:list={[buttonClass, "relative", className]}
+>
+  <svg
+    data-icon="copy"
+    viewBox="0 0 256 256"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path
+      d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"
+    ></path>
+  </svg>
+  <svg
+    data-icon="check"
+    viewBox="0 0 256 256"
+    fill="currentColor"
+    aria-hidden="true"
+    class="hidden text-terminal"
+  >
+    <path
+      d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"
+    ></path>
+  </svg>
+</button>
+
+<script>
+  const RESET_MS = 2000;
+
+  async function copyText(text: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const el = document.createElement("textarea");
+      el.value = text;
+      el.setAttribute("readonly", "");
+      el.style.position = "fixed";
+      el.style.opacity = "0";
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
+    }
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+      "[data-copy-button]",
+    );
+    if (!button) return;
+
+    const copy = button.querySelector('[data-icon="copy"]');
+    const check = button.querySelector('[data-icon="check"]');
+    if (!copy || !check) return;
+
+    void copyText(button.dataset.copyText ?? "").then(() => {
+      copy.classList.add("hidden");
+      check.classList.remove("hidden");
+
+      window.setTimeout(() => {
+        copy.classList.remove("hidden");
+        check.classList.add("hidden");
+      }, RESET_MS);
+    });
+  });
+</script>

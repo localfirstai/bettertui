@@ -9,13 +9,52 @@ import FrameworkLogos from "../components/landing/FrameworkLogos.astro";
 import Hero from "../components/landing/Hero.astro";
 import TerminalDemo from "../components/landing/TerminalDemo.astro";
 import Testimonials from "../components/landing/Testimonials.astro";
+import StructuredData from "../components/seo/StructuredData.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  GITHUB_LICENSE_URL,
+  OG_DEFAULT_IMAGE_ALT,
+  SITE_DESCRIPTION,
+  SITE_HOME_TITLE,
+  SITE_NAME,
+  SITE_URL,
+} from "../lib/constants";
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: new URL("/brand-logo.png", SITE_URL).href,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: SITE_NAME,
+    url: SITE_URL,
+    description: SITE_DESCRIPTION,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Node.js ≥ 24, Bun compatible",
+    isAccessibleForFree: true,
+    license: GITHUB_LICENSE_URL,
+    author: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+  },
+];
 ---
 
-<BaseLayout
-  title="BetterTUI — Rust-Backed Terminal UIs for Node.js"
-  description="A memory-safe Rust engine wrapped in a TypeScript-first API. Build terminal interfaces with React or SolidJS — no garbage collection pauses, no memory leaks, no bundle bloat. Node-first. Currently in early beta."
->
+<BaseLayout title={SITE_HOME_TITLE} description={SITE_DESCRIPTION} imageAlt={OG_DEFAULT_IMAGE_ALT}>
+  <StructuredData slot="head" data={schema} />
   <Navbar />
   <main class="pt-16">
     <Hero />

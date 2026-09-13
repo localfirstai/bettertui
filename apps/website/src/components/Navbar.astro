@@ -1,6 +1,6 @@
 ---
+import ThemeToggle from "@components/ThemeToggle.astro";
 import { GithubIcon, LogoIcon, MenuIcon } from "@components/icon";
-import { ThemeToggle } from "@components/theme-toggle";
 import { Button } from "@components/ui/button";
 import { GITHUB_URL } from "@lib/constants";
 ---
@@ -44,7 +44,7 @@ import { GITHUB_URL } from "@lib/constants";
 
     <!-- Right actions -->
     <div class="relative flex shrink-0 items-center gap-1">
-      <ThemeToggle client:load />
+      <ThemeToggle />
 
       <div class="hidden items-center gap-1 sm:flex">
         <div class="mx-0.5 h-4 w-px bg-border/70"></div>

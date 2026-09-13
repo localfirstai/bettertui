@@ -1,0 +1,89 @@
+---
+import { OG_DEFAULT_IMAGE, OG_DEFAULT_IMAGE_ALT, SITE_NAME } from "@lib/constants";
+
+interface Props {
+  /** Page title. The site name is appended unless this IS the site name or the home title. */
+  title: string;
+  description: string;
+  /** Path or absolute URL. Defaults to the current route. */
+  canonical?: string;
+  /** Path or absolute URL of the social image. Defaults to /og-default.png. */
+  image?: string;
+  imageAlt?: string;
+  type?: "website" | "article";
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  image = OG_DEFAULT_IMAGE,
+  imageAlt = OG_DEFAULT_IMAGE_ALT,
+  type = "website",
+  noindex = false,
+  publishedTime,
+  modifiedTime,
+} = Astro.props;
+
+if (!Astro.site) {
+  throw new Error("Astro.site is required. Configure `site` in astro.config.mjs.");
+}
+
+const canonicalUrl = new URL(canonical ?? Astro.url.pathname, Astro.site);
+canonicalUrl.search = "";
+canonicalUrl.hash = "";
+
+const imageUrl = new URL(image, Astro.site);
+const ogImageType = imageUrl.pathname.endsWith(".png")
+  ? "image/png"
+  : imageUrl.pathname.endsWith(".webp")
+    ? "image/webp"
+    : "image/jpeg";
+
+const displayTitle =
+  title === SITE_NAME || title.startsWith(`${SITE_NAME} —`) || title.startsWith(`${SITE_NAME} |`)
+    ? title
+    : `${title} | ${SITE_NAME}`;
+
+const robots = noindex
+  ? "noindex, follow"
+  : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+---
+
+<title>{displayTitle}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robots} />
+<link rel="canonical" href={canonicalUrl.href} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content="en_US" />
+<meta property="og:type" content={type} />
+<meta property="og:title" content={displayTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl.href} />
+<meta property="og:image" content={imageUrl.href} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content={ogImageType} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={displayTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl.href} />
+<meta name="twitter:image:alt" content={imageAlt} />
+
+{
+  type === "article" && publishedTime && (
+    <meta property="article:published_time" content={publishedTime} />
+  )
+}
+{
+  type === "article" && modifiedTime && (
+    <meta property="article:modified_time" content={modifiedTime} />
+  )
+}

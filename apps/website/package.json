@@ -42,11 +42,11 @@
     "motion": "^12.42.2",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "sharp": "^0.35.3",
     "tailwind-merge": "3.6.0",
     "tailwindcss": "^4.3.2"
   },
   "devDependencies": {
+    "sharp": "^0.35.3",
     "@astrojs/check": "^0.9.9",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

@@ -1,5 +1,5 @@
 ---
-import { CopyButton } from "@components/copy-button";
+import CopyButton from "@components/CopyButton.astro";
 import { GithubIcon } from "@components/icon";
 import { Badge } from "@components/ui/badge";
 import { Button } from "@components/ui/button";
@@ -98,7 +98,7 @@ const codeHtml = `<span class="${kw}">import</span><span class="${fg}"> ${L} Box
       class="hero-fade-up mt-10 flex flex-col items-center gap-4 sm:flex-row"
       style="animation-delay:0.24s"
     >
-      <a href="/docs/getting-started/quick-start">
+      <a href="/getting-started/quick-start">
         <Button size="lg">Get Started →</Button>
       </a>
       <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
@@ -116,7 +116,7 @@ const codeHtml = `<span class="${kw}">import</span><span class="${fg}"> ${L} Box
     >
       <span class="select-none text-muted-foreground">$</span>
       <span>npm install @bettertui/core</span>
-      <CopyButton text="npm install @bettertui/core" client:load />
+      <CopyButton text="npm install @bettertui/core" />
     </div>
 
     <!-- Runtime pills -->
