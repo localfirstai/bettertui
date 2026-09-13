@@ -1,5 +1,5 @@
-import { createDarkTheme, createLightTheme } from "@bettertui/core";
 import type { NapiTheme } from "@bettertui/core";
+import { createDarkTheme, createLightTheme } from "@bettertui/core";
 import { useMemo } from "react";
 
 export type ThemeMode = "dark" | "light";

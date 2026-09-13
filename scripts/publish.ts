@@ -7,6 +7,7 @@
  *   1. @bettertui/shared (pure types, no deps)
  *   2. Native platform packages (@bettertui/core-<triple>)
  *   3. @bettertui/core (depends on shared + native)
+ *   4. @bettertui/react (depends on core + shared)
  *
  * Skips any package with "private": true.
  *
@@ -70,6 +71,13 @@ if (corePkg?.optionalDependencies) {
 // 3. Core (depends on shared + native)
 if (corePkg && !corePkg.private) {
   publishQueue.push([distDir, corePkg]);
+}
+
+// 4. React (depends on core + shared)
+const reactDir = join(rootDir, "packages", "react", "dist");
+const reactPkg = loadPkg(reactDir);
+if (reactPkg && !reactPkg.private) {
+  publishQueue.push([reactDir, reactPkg]);
 }
 
 if (publishQueue.length === 0) {

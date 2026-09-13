@@ -6,11 +6,12 @@
 
 ## Overview
 
-- **Reconciler** — `createRoot(element)` returns root with runtime
+- **Reconciler** — `createRoot(renderer)` returns a root with `render()` / `unmount()`
 - **Hooks** — `useRuntime`, `useFocus`, `useKeyboard`, `useTheme`, `useTimeline`, `useTerminalDimensions`, `useEffectEvent`
 - **Runtime context** — `RuntimeContext`, `useRuntimeContext`
-- **JSX types** — `BoxProps`, `TextProps`, `InputProps`, `ScrollBoxProps`, plus global JSX namespace augmentation
-- **Dependencies** — `@bettertui/core`, `@bettertui/shared`, `react-reconciler`; peer `react@^19`
+- **JSX types** — lowercase intrinsic elements (`<box>`, `<text>`, `<input>`, …) via global JSX namespace augmentation, plus prop types `BoxProps`, `TextProps`, `InputProps`, `ScrollBoxProps`
+- **DevTools** — optional React DevTools integration via `initReactDevTools()`
+- **Dependencies** — `@bettertui/core`, `@bettertui/shared`, `react-reconciler`; peer `react@>=19`
 
 ## Installation
 
@@ -21,22 +22,27 @@ npm install @bettertui/react
 ## Quick start
 
 ```tsx
+import { CliRenderer } from "@bettertui/core";
 import { createRoot } from "@bettertui/react";
 
 function App() {
-  return <Box>Hello, terminal!</Box>;
+  return <text>Hello, terminal!</text>;
 }
 
-const { root, runtime } = createRoot(<App />);
+const renderer = new CliRenderer();
+const root = createRoot(renderer);
+
+renderer.start();
+root.render(<App />);
 ```
 
 ## Features
 
-- Full react-reconciler host config (mutation mode)
-- Runtime provider with frame loop
+- React concurrent root with a mutation-mode host config
+- Runtime context provider wired to the renderer
 - Focus, keyboard, theme, and terminal dimension hooks
-- JSX type support with autocomplete
-- 10 test files covering public API, hooks, renderer, and runtime
+- JSX type support with autocomplete for all intrinsic elements
+- Test suite covering host config behaviour and public hook exports
 
 ## Related Documentation
 

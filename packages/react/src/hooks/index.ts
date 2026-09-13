@@ -1,10 +1,10 @@
 export { useEffectEvent } from "./useEvent";
 export { useFocus } from "./useFocus";
+export type { UseKeyboardOptions } from "./useKeyboard";
 export { useKeyboard } from "./useKeyboard";
+export { useRuntime } from "./useRuntime";
+export type { TerminalDimensions } from "./useTerminal";
 export { useTerminalDimensions } from "./useTerminal";
+export type { ThemeMode } from "./useTheme";
 export { useTheme } from "./useTheme";
 export { useTimeline } from "./useTimeline";
-export { useRuntime } from "./useRuntime";
-export type { UseKeyboardOptions } from "./useKeyboard";
-export type { TerminalDimensions } from "./useTerminal";
-export type { ThemeMode } from "./useTheme";
