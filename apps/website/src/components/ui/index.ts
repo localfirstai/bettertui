@@ -1,4 +1,4 @@
-export { Button, buttonVariants } from "./button";
 export { Badge, badgeVariants } from "./badge";
-export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent } from "./card";
+export { Button, buttonVariants } from "./button";
+export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./card";
 export { Input } from "./input";

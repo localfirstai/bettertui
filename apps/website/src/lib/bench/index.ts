@@ -1,18 +1,18 @@
-export { BENCH_APPS } from "./definitions";
-export { MetricCollector, writeReport } from "./metrics";
-export { OpenTuiRunner, runOpenTuiBenchmarks } from "./frameworks";
-export { BetterTuiRunner } from "./bettertuiRunner";
-export {
-  sampleReport,
-  generateOpentuiMetrics,
-  generateBettertuiMetrics,
-  getMetricForApp,
-  computeImprovement,
-} from "./sampleData";
 export type {
-  BenchmarkMetrics,
   BenchApp,
+  BenchmarkMetrics,
   FrameworkId,
   FrameworkRunner,
   VisualReport,
 } from "./bench.types";
+export { BetterTuiRunner } from "./bettertuiRunner";
+export { BENCH_APPS } from "./definitions";
+export { OpenTuiRunner, runOpenTuiBenchmarks } from "./frameworks";
+export { MetricCollector, writeReport } from "./metrics";
+export {
+  computeImprovement,
+  generateBettertuiMetrics,
+  generateOpentuiMetrics,
+  getMetricForApp,
+  sampleReport,
+} from "./sampleData";

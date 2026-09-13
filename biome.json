@@ -1,20 +1,32 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.0/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.5.13/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true
   },
   "files": {
-    "ignore": ["dist", "coverage", "target", ".turbo", "**/.astro", ".opencode", ".agents"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/coverage",
+      "!**/target",
+      "!**/.turbo",
+      "!**/.astro",
+      "!**/.opencode",
+      "!**/.agents"
+    ]
   },
-  "organizeImports": {
-    "enabled": true
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
   },
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "correctness": {
         "noUnusedImports": "error",
         "noUnusedVariables": "error"
@@ -39,7 +51,7 @@
   },
   "overrides": [
     {
-      "include": ["**/*.astro"],
+      "includes": ["**/*.astro"],
       "linter": {
         "rules": {
           "style": {
@@ -54,7 +66,7 @@
       }
     },
     {
-      "include": ["**/*.mdx"],
+      "includes": ["**/*.mdx"],
       "linter": {
         "rules": {
           "style": {
