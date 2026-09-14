@@ -71,12 +71,20 @@ export function createRoot(renderer: CliRenderer): Root {
   }
 
   function unmount(): void {
+    renderer.off("destroy", unmount);
     reconciler.updateContainer(null, reactContainer, null, () => {});
     const r = reconciler as unknown as Record<string, unknown>;
     if (typeof r["flushSyncWork"] === "function") {
       (r["flushSyncWork"] as () => void)();
     }
   }
+
+  /**
+   * When the renderer is destroyed the host is gone — unmount the tree so
+   * every useEffect cleanup runs and no component timer keeps the process
+   * alive after `renderer.destroy()`.
+   */
+  renderer.on("destroy", unmount);
 
   return { render, unmount };
 }
