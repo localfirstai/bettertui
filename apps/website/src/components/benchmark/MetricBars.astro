@@ -1,0 +1,101 @@
+---
+import { isFailed, measuredReport, metricsOf } from "@lib/bench";
+
+const chartData = measuredReport.results.map((r) => ({
+  label: r.app.label,
+  ot: metricsOf(r.opentui)?.frameGenerateMs ?? null,
+  bt: metricsOf(r.bettertui)?.frameGenerateMs ?? null,
+  otFailed: isFailed(r.opentui),
+}));
+
+// Log scale: values span 0.03ms to 300ms — linear bars would be invisible.
+const minVal = 0.01;
+const maxVal = Math.max(...chartData.flatMap((d) => [d.ot ?? minVal, d.bt ?? minVal]));
+const logMin = Math.log10(minVal);
+const logRange = Math.log10(maxVal) - logMin;
+
+function width(ms: number | null): string {
+  const v = ms === null ? minVal : Math.max(ms, minVal);
+  return `${((Math.log10(v) - logMin) / logRange) * 100}%`;
+}
+
+function fmt(ms: number | null): string {
+  if (ms === null) return "cannot build";
+  if (ms < 1) return `${(ms * 1000).toFixed(0)}µs`;
+  if (ms < 10) return `${ms.toFixed(2)}ms`;
+  return `${ms.toFixed(0)}ms`;
+}
+---
+
+<section class="border-t border-border bg-muted/30 py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto mb-16 max-w-2xl text-center">
+      <p class="font-mono text-xs font-medium uppercase tracking-wider text-terminal">
+        Visual Comparison
+      </p>
+      <h2 class="text-section mt-2">Dirty Frame Time Per App</h2>
+      <p class="text-section-sub mt-4 text-muted-foreground">
+        Mean time to apply a bulk update and render a complete frame (logarithmic scale).
+        Shorter bars are better.
+      </p>
+    </div>
+
+    <div class="mx-auto max-w-4xl rounded-xl border border-border bg-card/50 p-6 md:p-8">
+      <!-- Legend -->
+      <div class="mb-6 flex items-center justify-center gap-6">
+        <div class="flex items-center gap-2">
+          <span class="h-3 w-3 rounded bg-muted-foreground/40"></span>
+          <span class="text-sm text-muted-foreground">OpenTUI</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="h-3 w-3 rounded bg-terminal"></span>
+          <span class="text-sm font-medium text-terminal">BetterTUI</span>
+        </div>
+      </div>
+
+      <!-- Bars -->
+      <div class="space-y-4">
+        {
+          chartData.map((d) => (
+            <div class="grid grid-cols-[120px_1fr] items-center gap-4 md:grid-cols-[160px_1fr]">
+              <span class="font-mono text-xs text-muted-foreground md:text-sm">{d.label}</span>
+              <div class="space-y-1">
+                <div class="relative h-5 rounded-md bg-muted-foreground/10">
+                  {d.ot !== null ? (
+                    <>
+                      <div
+                        class="absolute left-0 top-0 h-full rounded-md bg-muted-foreground/40 transition-all duration-500"
+                        style={`width: ${width(d.ot)}`}
+                      />
+                      <span class="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-xs text-muted-foreground">
+                        {fmt(d.ot)}
+                      </span>
+                    </>
+                  ) : (
+                    <span class="absolute inset-0 flex items-center justify-center font-mono text-xs text-red-400/80">
+                      native renderable cap hit (16,382)
+                    </span>
+                  )}
+                </div>
+                <div class="relative h-5 rounded-md bg-terminal-muted/10">
+                  <div
+                    class="absolute left-0 top-0 h-full rounded-md bg-terminal transition-all duration-500"
+                    style={`width: ${width(d.bt)}`}
+                  />
+                  <span class="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-xs text-terminal">
+                    {fmt(d.bt)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <p class="mt-6 text-center text-xs text-muted-foreground">
+        Log scale &mdash; each major grid division is a 10&times; step in frame time. Bars are not
+        proportional to absolute difference.
+      </p>
+    </div>
+  </div>
+</section>

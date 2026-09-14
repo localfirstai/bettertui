@@ -1,0 +1,31 @@
+---
+import BenchmarkCTA from "../../components/benchmark/BenchmarkCTA.astro";
+import BenchmarkHero from "../../components/benchmark/BenchmarkHero.astro";
+import ComparisonTable from "../../components/benchmark/ComparisonTable.astro";
+import InteractiveCompare from "../../components/benchmark/InteractiveCompare.astro";
+import Methodology from "../../components/benchmark/Methodology.astro";
+import MetricBars from "../../components/benchmark/MetricBars.astro";
+import OverviewCards from "../../components/benchmark/OverviewCards.astro";
+import RenderPipeline from "../../components/benchmark/RenderPipeline.astro";
+import Footer from "../../components/Footer.astro";
+import Navbar from "../../components/Navbar.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="BetterTUI vs OpenTUI — Benchmarks"
+  description="Measured benchmarks comparing BetterTUI against OpenTUI across 10 workloads and 15 metrics — frame times, FPS, memory, latency, and bundle size from the published npm packages."
+>
+  <Navbar />
+  <main class="pt-16">
+    <BenchmarkHero />
+    <OverviewCards />
+    <MetricBars />
+    <ComparisonTable />
+    <RenderPipeline />
+    <InteractiveCompare />
+    <Methodology />
+    <BenchmarkCTA />
+  </main>
+  <Footer />
+</BaseLayout>

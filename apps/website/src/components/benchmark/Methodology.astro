@@ -1,0 +1,146 @@
+---
+import { METRIC_COUNT, measuredReport } from "@lib/bench";
+
+const manifest = measuredReport.manifest;
+const otMeta = manifest.frameworks.find((f) => f.framework === "opentui");
+const btMeta = manifest.frameworks.find((f) => f.framework === "bettertui");
+
+const metrics = [
+  { name: "Import Time", description: "Module load in a fresh process" },
+  { name: "Startup Time", description: "Renderer creation + app build + first frame" },
+  { name: "Clean Frame", description: "Render pass with no state changes" },
+  { name: "Dirty Frame", description: "Bulk mutation + full frame render" },
+  { name: "Single Update", description: "One node change + render" },
+  { name: "Input Latency", description: "Keypress through the input pipeline to frame" },
+  { name: "Scroll Latency", description: "Scroll step to rendered frame" },
+  { name: "FPS", description: "Sustained dirty-frame rate over a burst window" },
+  { name: "Smoothness", description: "Share of burst frames within the 16.67ms budget" },
+  { name: "CPU Usage", description: "Process CPU during the burst (100 = one core)" },
+  { name: "Memory RSS", description: "Resident set after the workload" },
+  { name: "Memory Heap", description: "JS heap used after the workload" },
+  { name: "Terminal Throughput", description: "Terminal cells pushed per second" },
+  { name: "Render Mem Cost", description: "RSS growth across the burst window" },
+  { name: "Bundle Size", description: "Installed package size on disk" },
+];
+
+const apps = measuredReport.results.map((r, i) => ({
+  id: String(i + 1).padStart(2, "0"),
+  name: r.app.label,
+  description: r.app.description,
+}));
+
+const generatedOn = new Date(manifest.generatedAt).toLocaleString("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+  timeZoneName: "short",
+});
+---
+
+<section class="py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto mb-16 max-w-2xl text-center">
+      <p class="font-mono text-xs font-medium uppercase tracking-wider text-terminal">
+        Methodology
+      </p>
+      <h2 class="text-section mt-2">How the Benchmarks Run</h2>
+      <p class="text-section-sub mt-4 text-muted-foreground">
+        Both frameworks are installed from the public npm registry &mdash; no workspace links
+        &mdash; and measured in the same headless terminal on the same machine.
+      </p>
+    </div>
+
+    <!-- Environment -->
+    <div class="mx-auto mb-12 max-w-4xl rounded-xl border border-border/60 bg-card/50 p-6">
+      <div class="grid gap-4 font-mono text-xs sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <div class="text-muted-foreground">Generated</div>
+          <div class="mt-1 text-foreground">{generatedOn}</div>
+        </div>
+        <div>
+          <div class="text-muted-foreground">Runtime</div>
+          <div class="mt-1 text-foreground">{manifest.runtime} {manifest.runtimeVersion}</div>
+        </div>
+        <div>
+          <div class="text-muted-foreground">Machine</div>
+          <div class="mt-1 text-foreground">{manifest.cpuModel} · {manifest.arch}</div>
+        </div>
+        <div>
+          <div class="text-muted-foreground">OS</div>
+          <div class="mt-1 text-foreground">{manifest.os}</div>
+        </div>
+        <div>
+          <div class="text-muted-foreground">Terminal</div>
+          <div class="mt-1 text-foreground">{manifest.terminal.width}&times;{manifest.terminal.height} headless</div>
+        </div>
+        <div>
+          <div class="text-muted-foreground">Packages</div>
+          <div class="mt-1 text-foreground">
+            {otMeta?.package}@{otMeta?.version} · {btMeta?.package}@{btMeta?.version}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid gap-12 lg:grid-cols-2">
+      <!-- Benchmark Apps -->
+      <div>
+        <h3 class="mb-6 flex items-center gap-2 font-mono text-sm font-medium uppercase tracking-wider text-muted-foreground">
+          <svg class="h-4 w-4 text-terminal" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V18zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25A2.25 2.25 0 0113.5 8.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+          </svg>
+          Benchmark Apps ({apps.length})
+        </h3>
+        <div class="space-y-3">
+          {
+            apps.map((app) => (
+              <div class="flex items-start gap-3 rounded-lg border border-border/50 bg-card/30 p-3 transition-colors hover:border-border">
+                <span class="mt-0.5 font-mono text-xs font-medium text-terminal">{app.id}</span>
+                <div>
+                  <div class="text-sm font-medium">{app.name}</div>
+                  <div class="text-xs text-muted-foreground">{app.description}</div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Metrics Collected -->
+      <div>
+        <h3 class="mb-6 flex items-center gap-2 font-mono text-sm font-medium uppercase tracking-wider text-muted-foreground">
+          <svg class="h-4 w-4 text-terminal" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          Metrics Collected ({metrics.length})
+        </h3>
+        <div class="grid gap-2 sm:grid-cols-2">
+          {
+            metrics.map((metric) => (
+              <div class="rounded-lg border border-border/50 bg-card/30 p-3 transition-colors hover:border-border">
+                <div class="text-sm font-medium">{metric.name}</div>
+                <div class="mt-0.5 text-xs text-muted-foreground">{metric.description}</div>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="mt-6 rounded-lg border border-border/50 bg-card/30 p-4 text-xs leading-relaxed text-muted-foreground">
+          <p class="mb-2 font-medium text-foreground">Protocol</p>
+          <p>
+            Each framework&times;app pair runs in its own fresh process. After 20 warmup frames,
+            sample counts adapt to the measured frame cost (slow apps get fewer samples, capped by
+            a per-phase time budget). Input latency drives each framework&rsquo;s real input
+            pipeline through mock key events; FPS, smoothness, and CPU come from a sustained
+            burst of back-to-back dirty frames. Memory is read after a forced GC. Everything is
+            timed with <span class="font-mono">performance.now()</span> around each
+            framework&rsquo;s own test-renderer step.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

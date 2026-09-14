@@ -40,7 +40,7 @@ function devSearchSync() {
 
 export default defineConfig({
   site: "https://bettertui.dev",
-  trailingSlash: "always",
+  trailingSlash: "ignore",
   integrations: [
     starlight({
       title: "BetterTUI",

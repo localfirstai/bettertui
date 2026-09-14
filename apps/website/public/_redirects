@@ -1,0 +1,3 @@
+# Host-level redirects (Cloudflare Pages / Netlify convention)
+# Old page name -> benchmark page (canonical trailing-slash form)
+/performance /benchmark/ 301

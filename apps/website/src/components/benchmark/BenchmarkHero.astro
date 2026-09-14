@@ -1,0 +1,81 @@
+---
+import { Badge } from "@components/ui/badge";
+import { METRIC_COUNT, measuredReport } from "@lib/bench";
+
+const apps = measuredReport.results.length;
+const runOn = new Date(measuredReport.manifest.generatedAt).toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+const versionOf = (framework: string) =>
+  measuredReport.manifest.frameworks.find((f) => f.framework === framework)?.version;
+---
+
+<section class="relative overflow-hidden pt-32 pb-16">
+  <div class="dot-grid absolute inset-0 -z-10" />
+  <div
+    class="absolute inset-0 -z-10 bg-gradient-to-b from-hero-gradient-start/0 via-hero-gradient-start/50 to-background"
+  />
+
+  <div
+    class="mx-auto flex max-w-4xl flex-col items-center justify-center px-4 text-center sm:px-6"
+  >
+    <Badge variant="secondary" class="mb-6 rounded-full px-3 py-1 text-xs font-medium">
+      <span class="mr-1.5 text-terminal">&#9609;</span>
+      Measured {runOn}
+    </Badge>
+
+    <h1 class="text-hero text-balance">
+      OpenTUI vs BetterTUI
+      <br />
+      <span class="text-terminal">Benchmarks</span>
+    </h1>
+
+    <p class="text-hero-sub mt-6 max-w-2xl text-balance text-muted-foreground">
+      Every number on this page comes from the published npm packages running
+      identical workloads in fresh processes &mdash; no workspace shortcuts, no
+      estimates.
+    </p>
+
+    <div
+      class="mt-7 flex flex-col items-center justify-center gap-2.5 sm:flex-row sm:gap-x-3"
+    >
+      <span
+        class="flex items-center gap-2 rounded-full border border-border/60 bg-muted/40 py-1 pr-2 pl-3 font-mono text-xs text-muted-foreground"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-muted-foreground/50"></span>
+        @opentui/core
+        <span
+          class="rounded-full bg-background px-2 py-0.5 text-[11px] leading-4 font-medium text-foreground ring-1 ring-border/60 ring-inset"
+        >
+          {versionOf("opentui")}
+        </span>
+      </span>
+
+      <span
+        class="font-mono text-[11px] font-semibold tracking-widest text-muted-foreground/60"
+      >VS</span>
+
+      <span
+        class="flex items-center gap-2 rounded-full border border-terminal/30 bg-terminal/5 py-1 pr-2 pl-3 font-mono text-xs text-foreground"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-terminal"></span>
+        @bettertui/core
+        <span
+          class="rounded-full bg-background px-2 py-0.5 text-[11px] leading-4 font-medium text-foreground ring-1 ring-border/60 ring-inset"
+        >
+          {versionOf("bettertui")}
+        </span>
+      </span>
+    </div>
+
+    <div class="mt-7 flex items-center gap-6 font-mono text-sm text-muted-foreground">
+      <span>{apps} benchmark apps</span>
+      <span class="h-1 w-1 rounded-full bg-muted-foreground/40"></span>
+      <span>{METRIC_COUNT} metrics</span>
+      <span class="h-1 w-1 rounded-full bg-muted-foreground/40"></span>
+      <span>2 frameworks</span>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,162 @@
+---
+import { improvementPercent, isFailed, measuredReport, metricsOf } from "@lib/bench";
+
+const rows = measuredReport.results.map((r) => {
+  const ot = metricsOf(r.opentui);
+  const bt = metricsOf(r.bettertui);
+  const otFailed = isFailed(r.opentui);
+  const imp = ot && bt ? improvementPercent(ot.frameGenerateMs, bt.frameGenerateMs, true) : null;
+  return { app: r.app, ot, bt, otFailed, imp };
+});
+
+function fmt(ms: number | null): string {
+  if (ms === null) return "—";
+  if (ms < 1) return `${(ms * 1000).toFixed(0)}µs`;
+  if (ms < 10) return `${ms.toFixed(2)}ms`;
+  return `${ms.toFixed(0)}ms`;
+}
+
+function fmtFps(fps: number): string {
+  return `${Math.round(fps)}`;
+}
+
+function verdict(row: (typeof rows)[number]): { text: string; class: string } {
+  if (row.otFailed) {
+    return {
+      text: "OpenTUI limit",
+      class: "bg-terminal-muted/60 text-terminal",
+    };
+  }
+  if (!row.imp || row.imp.percent < 5) {
+    return { text: "Even", class: "bg-muted text-muted-foreground" };
+  }
+  return row.imp.bettertuiWins
+    ? {
+        text: `BetterTUI ${row.imp.percent.toFixed(0)}%`,
+        class: "bg-terminal-muted/60 text-terminal",
+      }
+    : { text: `OpenTUI ${row.imp.percent.toFixed(0)}%`, class: "bg-muted text-muted-foreground" };
+}
+---
+
+<section class="border-t border-border py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto mb-16 max-w-2xl text-center">
+      <p class="font-mono text-xs font-medium uppercase tracking-wider text-terminal">
+        Detailed Results
+      </p>
+      <h2 class="text-section mt-2">Per-App Breakdown</h2>
+      <p class="text-section-sub mt-4 text-muted-foreground">
+        Each app runs an identical workload in both frameworks. Frame = bulk update + render;
+        update = single-node change + render; RSS = memory after the workload. The verdict column
+        names the faster framework on frame time.
+      </p>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="hidden overflow-hidden rounded-xl border border-border lg:block">
+      <table class="w-full">
+        <thead>
+          <tr class="border-b border-border bg-muted/50">
+            <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">Benchmark</th>
+            <th class="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-muted-foreground">Scale</th>
+            <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">OpenTUI Frame</th>
+            <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-terminal">BetterTUI Frame</th>
+            <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">OpenTUI Update</th>
+            <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-terminal">BetterTUI Update</th>
+            <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">FPS OT/BT</th>
+            <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">RSS OT/BT</th>
+            <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-terminal">Verdict</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          {
+            rows.map((row) => {
+              const v = verdict(row);
+              return (
+                <tr class="transition-colors hover:bg-muted/30">
+                  <td class="px-4 py-3">
+                    <div class="font-medium text-foreground">{row.app.label}</div>
+                    <div class="text-xs text-muted-foreground">{row.app.description}</div>
+                  </td>
+                  <td class="px-4 py-3 text-center font-mono text-xs text-muted-foreground">
+                    {row.app.scale ? row.app.scale.toLocaleString() : "—"}
+                  </td>
+                  <td class="px-4 py-3 text-right font-mono text-sm text-muted-foreground">
+                    {row.ot ? fmt(row.ot.frameGenerateMs) : "cannot build"}
+                  </td>
+                  <td class="px-4 py-3 text-right font-mono text-sm font-medium text-terminal">
+                    {row.bt ? fmt(row.bt.frameGenerateMs) : "—"}
+                  </td>
+                  <td class="px-4 py-3 text-right font-mono text-sm text-muted-foreground">
+                    {row.ot ? fmt(row.ot.updateLatencyMs) : "—"}
+                  </td>
+                  <td class="px-4 py-3 text-right font-mono text-sm font-medium text-terminal">
+                    {row.bt ? fmt(row.bt.updateLatencyMs) : "—"}
+                  </td>
+                  <td class="px-4 py-3 text-right font-mono text-sm text-muted-foreground">
+                    {row.ot && row.bt ? `${fmtFps(row.ot.fps)} / ${fmtFps(row.bt.fps)}` : "—"}
+                  </td>
+                  <td class="px-4 py-3 text-right font-mono text-sm text-muted-foreground">
+                    {row.ot && row.bt
+                      ? `${row.ot.memoryRssMb.toFixed(0)} / ${row.bt.memoryRssMb.toFixed(0)}MB`
+                      : "—"}
+                  </td>
+                  <td class="px-4 py-3 text-right">
+                    <span class={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold ${v.class}`}>
+                      {v.text}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile cards -->
+    <div class="space-y-4 lg:hidden">
+      {
+        rows.map((row) => {
+          const v = verdict(row);
+          return (
+            <article class="rounded-xl border border-border/60 bg-card/50 p-5">
+              <div class="mb-4 flex items-start justify-between">
+                <div>
+                  <h3 class="font-semibold">{row.app.label}</h3>
+                  <p class="text-xs text-muted-foreground">{row.app.description}</p>
+                </div>
+                <span class={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold ${v.class}`}>
+                  {v.text}
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <div class="rounded-md bg-muted/40 p-3">
+                  <div class="mb-1 text-xs text-muted-foreground">OpenTUI</div>
+                  <div class="font-mono text-muted-foreground">
+                    Frame {row.ot ? fmt(row.ot.frameGenerateMs) : "cannot build"}
+                  </div>
+                  <div class="font-mono text-muted-foreground">
+                    Update {row.ot ? fmt(row.ot.updateLatencyMs) : "—"}
+                  </div>
+                  <div class="font-mono text-muted-foreground">FPS {row.ot ? fmtFps(row.ot.fps) : "—"}</div>
+                </div>
+                <div class="rounded-md bg-terminal-muted/30 p-3">
+                  <div class="mb-1 text-xs font-medium text-terminal">BetterTUI</div>
+                  <div class="font-mono text-terminal">
+                    Frame {row.bt ? fmt(row.bt.frameGenerateMs) : "—"}
+                  </div>
+                  <div class="font-mono text-terminal">
+                    Update {row.bt ? fmt(row.bt.updateLatencyMs) : "—"}
+                  </div>
+                  <div class="font-mono text-terminal">FPS {row.bt ? fmtFps(row.bt.fps) : "—"}</div>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
