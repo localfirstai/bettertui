@@ -5,7 +5,7 @@
 ### Prerequisites
 
 - Node.js >= 24.15.0
-- pnpm >= 9 (pinned to `pnpm@9.15.0`)
+- pnpm >= 12 (pinned to `pnpm@12.4.1`)
 - Rust (stable, with `cargo` and `rustup`)
 
 ### Getting started

@@ -6,6 +6,10 @@ packages:
   - "examples/*"
   - "examples/*/*"
 
+allowBuilds:
+  esbuild: true
+  workerd: true
+
 catalog:
   typescript: ^7.0.2
   tsdown: ^0.22.5

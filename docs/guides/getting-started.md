@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - Node.js >= 20
-- pnpm >= 9 (pinned to `pnpm@9.15.0`)
+- pnpm >= 12 (pinned to `pnpm@12.4.1`)
 - Rust stable (cargo + rustup)
 
 ## Install & build
@@ -18,13 +18,13 @@ Without the native addon, native factories throw: `Failed to load native binding
 
 ## Useful scripts
 
-| Script | Command |
-|--------|---------|
-| `pnpm lint` | `turbo run lint` (Biome) |
-| `pnpm typecheck` | `turbo run typecheck` |
-| `pnpm format:check` | Biome format check |
-| `pnpm check` | lint + format:check + typecheck + `cargo:check` |
-| `cargo test --manifest-path packages/core/Cargo.toml --lib` | engine unit tests |
+| Script                                                      | Command                                         |
+| ----------------------------------------------------------- | ----------------------------------------------- |
+| `pnpm lint`                                                 | `turbo run lint` (Biome)                        |
+| `pnpm typecheck`                                            | `turbo run typecheck`                           |
+| `pnpm format:check`                                         | Biome format check                              |
+| `pnpm check`                                                | lint + format:check + typecheck + `cargo:check` |
+| `cargo test --manifest-path packages/core/Cargo.toml --lib` | engine unit tests                               |
 
 ## Running examples
 

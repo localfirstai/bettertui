@@ -50,7 +50,7 @@
     "turbo": "^2.4.0",
     "typescript": "catalog:"
   },
-  "packageManager": "pnpm@9.15.0",
+  "packageManager": "pnpm@12.4.1",
   "engines": {
     "node": ">=24.15.0"
   }

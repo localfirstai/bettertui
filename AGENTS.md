@@ -19,7 +19,7 @@ These rules are **critical** and apply to every change:
 ## pnpm Workspace
 
 - `pnpm-workspace.yaml` currently includes all packages under `packages/*`. The Rust engine lives in `packages/core/crates/engine/` and is built as a `cdylib` with the `napi` feature to produce the `bettertui_engine.node` addon (no separate `crates/bindings` directory).
-- Use `pnpm@9.15.0` (pinned in `packageManager` field).
+- Use `pnpm@12.4.1` (pinned in `packageManager` field).
 - **Package deletion order**: Update all dependents' package.json FIRST (remove the deleted package from their deps), THEN run `pnpm install -r`. The lockfile auto-regenerates. Deleting the package dir before updating dependents causes `pnpm install` to fail with unresolved workspace deps.
 
 ## Biome
