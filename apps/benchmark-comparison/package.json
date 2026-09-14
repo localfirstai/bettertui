@@ -1,0 +1,30 @@
+{
+  "name": "@bettertui/benchmark-comparison",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Benchmark comparison harness between OpenTUI and BetterTUI — published npm packages only",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "bench": "bun run src/bench/orchestrator.ts",
+    "bench:ot": "bun run src/bench/orchestrator.ts --framework opentui",
+    "bench:bt": "bun run src/bench/orchestrator.ts --framework bettertui",
+    "compare": "bun run src/bench/compare.ts && bun run src/bench/export-website.ts",
+    "lint": "biome check src/",
+    "format": "biome format --write src/",
+    "format:check": "biome format src/",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf results"
+  },
+  "dependencies": {
+    "@bettertui/core": "0.1.1",
+    "@opentui/core": "0.5.11"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

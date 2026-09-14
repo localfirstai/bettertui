@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-09-14T09:03:53.074Z",
+  "runtime": "bun",
+  "runtimeVersion": "1.4.2",
+  "os": "darwin 25.6.0",
+  "arch": "arm64",
+  "cpuModel": "Apple M4",
+  "terminal": {
+    "width": 120,
+    "height": 40
+  },
+  "frameworks": [
+    {
+      "framework": "opentui",
+      "package": "@opentui/core",
+      "version": "0.5.11",
+      "bundleKb": 13370,
+      "bundlePackages": ["@opentui/core@0.5.11"],
+      "runtime": "bun"
+    },
+    {
+      "framework": "bettertui",
+      "package": "@bettertui/core",
+      "version": "0.1.1",
+      "bundleKb": 25541,
+      "bundlePackages": [
+        "@bettertui/core@0.1.1",
+        "@bettertui/shared@0.1.1",
+        "@bettertui/core-darwin-arm64@0.1.1"
+      ],
+      "runtime": "bun"
+    }
+  ]
+}
