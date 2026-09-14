@@ -1,0 +1,48 @@
+{
+  "name": "@bettertui/examples-react",
+  "version": "0.1.1",
+  "private": true,
+  "description": "BetterTUI React examples — React ports of the vanilla TypeScript examples",
+  "homepage": "https://bettertui.dev",
+  "author": {
+    "name": "SOUMITRO-SAHA",
+    "email": "soumitrosahaofficial@gmail.com"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/localfirstai/bettertui.git",
+    "directory": "packages/examples/react"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "pnpm build && tsx src/index.tsx",
+    "dev": "tsx src/index.tsx",
+    "build": "node scripts/build.ts",
+    "lint": "biome check src/ e2e/",
+    "format": "biome format --write src/ e2e/",
+    "format:check": "biome format src/ e2e/",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@bettertui/core": "workspace:*",
+    "@bettertui/react": "workspace:*",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@microsoft/tui-test": "0.1.0-beta.3",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "tsx": "^4.23.1",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  }
+}

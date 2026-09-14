@@ -1,0 +1,485 @@
+#!/usr/bin/env bun
+
+import {
+  Box,
+  bold,
+  type CliRenderer,
+  createCliRenderer,
+  cyan,
+  green,
+  magenta,
+  Text,
+  t,
+  yellow,
+} from "@bettertui/core";
+import { setupCommonDemoKeys } from "../lib/standaloneKeys";
+
+let renderer: CliRenderer | null = null;
+let mainContainer: Box | null = null;
+let header: Box | null = null;
+let headerText: Text | null = null;
+let leftColumn: Box | null = null;
+let rightColumn: Box | null = null;
+let footer: Box | null = null;
+let footerText: Text | null = null;
+let selectionBox: Box | null = null;
+let selectionStatusText: Text | null = null;
+let selectionStartText: Text | null = null;
+let selectionMiddleText: Text | null = null;
+let selectionEndText: Text | null = null;
+
+// Text elements to demonstrate truncation
+let singleLineText1: Text | null = null;
+let singleLineText2: Text | null = null;
+let singleLineText3: Text | null = null;
+let multilineText1: Text | null = null;
+let multilineText2: Text | null = null;
+let styledText: Text | null = null;
+
+let truncateEnabled = false;
+let wrapMode: "none" | "char" | "word" = "none";
+
+const allTextElements: Text[] = [];
+
+function createLayout(rendererInstance: CliRenderer): void {
+  renderer = rendererInstance;
+  renderer.setBackgroundColor("#0d1117");
+
+  // Main container
+  mainContainer = new Box(renderer, {
+    id: "mainContainer",
+    width: "auto",
+    height: "auto",
+    flexGrow: 1,
+    flexDirection: "column",
+    backgroundColor: "#0d1117",
+  });
+  renderer.root.add(mainContainer);
+
+  // Header
+  header = new Box(renderer, {
+    id: "header",
+    width: "auto",
+    height: 3,
+    backgroundColor: "#161b22",
+    borderStyle: "single",
+    borderColor: "#30363d",
+    alignItems: "center",
+    justifyContent: "center",
+    border: true,
+  });
+  mainContainer.add(header);
+
+  headerText = new Text(renderer, {
+    id: "headerText",
+    content: "Text Truncation Demo - Press 'T' to toggle truncation",
+    fg: "#58a6ff",
+  });
+  header.add(headerText);
+
+  // Content area with two columns
+  const contentArea = new Box(renderer, {
+    id: "contentArea",
+    width: "auto",
+    height: "auto",
+    flexGrow: 1,
+    flexDirection: "row",
+    gap: 1,
+    padding: 1,
+  });
+  mainContainer.add(contentArea);
+
+  // Left column
+  leftColumn = new Box(renderer, {
+    id: "leftColumn",
+    width: "auto",
+    height: "auto",
+    flexGrow: 1,
+    flexDirection: "column",
+    gap: 1,
+  });
+  contentArea.add(leftColumn);
+
+  // Single line text boxes
+  const singleLineBox1 = new Box(renderer, {
+    id: "singleLineBox1",
+    width: "auto",
+    height: "auto",
+    minHeight: 5,
+    backgroundColor: "#161b22",
+    borderStyle: "round",
+    borderColor: "#58a6ff",
+    title: "Single Line Text 1",
+    padding: 1,
+    border: true,
+  });
+  leftColumn.add(singleLineBox1);
+
+  singleLineText1 = new Text(renderer, {
+    id: "singleLineText1",
+    content:
+      "This is a very long single line of text that will definitely exceed the width of most terminal windows and should be truncated when truncation is enabled",
+    fg: "#c9d1d9",
+    wrapMode: wrapMode,
+  });
+  singleLineBox1.add(singleLineText1);
+  allTextElements.push(singleLineText1);
+
+  const singleLineBox2 = new Box(renderer, {
+    id: "singleLineBox2",
+    width: "auto",
+    height: "auto",
+    minHeight: 5,
+    backgroundColor: "#161b22",
+    borderStyle: "round",
+    borderColor: "#3fb950",
+    title: "Single Line Text 2",
+    padding: 1,
+    border: true,
+  });
+  leftColumn.add(singleLineBox2);
+
+  singleLineText2 = new Text(renderer, {
+    id: "singleLineText2",
+    content: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz",
+    fg: "#3fb950",
+    wrapMode: wrapMode,
+  });
+  singleLineBox2.add(singleLineText2);
+  allTextElements.push(singleLineText2);
+
+  const singleLineBox3 = new Box(renderer, {
+    id: "singleLineBox3",
+    width: "auto",
+    height: "auto",
+    minHeight: 7,
+    backgroundColor: "#161b22",
+    borderStyle: "round",
+    borderColor: "#d29922",
+    title: "Single Line Text 3 (Unicode)",
+    padding: 1,
+    border: true,
+  });
+  leftColumn.add(singleLineBox3);
+
+  singleLineText3 = new Text(renderer, {
+    id: "singleLineText3",
+    content:
+      "🌟 Unicode test: こんにちは世界 Hello World 你好世界 안녕하세요 🚀 More emoji: 🎨🎭🎪🎬🎮🎯",
+    fg: "#d29922",
+    wrapMode: wrapMode,
+  });
+  singleLineBox3.add(singleLineText3);
+  allTextElements.push(singleLineText3);
+
+  // Right column
+  rightColumn = new Box(renderer, {
+    id: "rightColumn",
+    width: "auto",
+    height: "auto",
+    flexGrow: 1,
+    flexDirection: "column",
+    gap: 1,
+  });
+  contentArea.add(rightColumn);
+
+  // Multiline text boxes
+  const multilineBox1 = new Box(renderer, {
+    id: "multilineBox1",
+    width: "auto",
+    height: "auto",
+    flexGrow: 1,
+    backgroundColor: "#161b22",
+    borderStyle: "round",
+    borderColor: "#f778ba",
+    title: "Multiline Text (Word Wrap)",
+    padding: 1,
+    border: true,
+  });
+  rightColumn.add(multilineBox1);
+
+  multilineText1 = new Text(renderer, {
+    id: "multilineText1",
+    content:
+      "This is a multiline text block that demonstrates how truncation works with word wrapping enabled. Each line that exceeds the viewport width will be truncated independently. Try resizing the terminal to see how it behaves!",
+    fg: "#f778ba",
+    wrapMode: wrapMode,
+  });
+  multilineBox1.add(multilineText1);
+  allTextElements.push(multilineText1);
+
+  const multilineBox2 = new Box(renderer, {
+    id: "multilineBox2",
+    width: "auto",
+    height: "auto",
+    flexGrow: 1,
+    backgroundColor: "#161b22",
+    borderStyle: "round",
+    borderColor: "#bc8cff",
+    title: "Multiline Text",
+    padding: 1,
+    border: true,
+  });
+  rightColumn.add(multilineBox2);
+
+  multilineText2 = new Text(renderer, {
+    id: "multilineText2",
+    content: `Line 1: This is a long line without wrapping
+Line 2: Another very long line that will be truncated when enabled
+Line 3: Short line
+Line 4: Yet another extremely long line with lots of text to demonstrate middle truncation behavior`,
+    fg: "#bc8cff",
+    wrapMode: wrapMode,
+  });
+  multilineBox2.add(multilineText2);
+  allTextElements.push(multilineText2);
+
+  const styledBox = new Box(renderer, {
+    id: "styledBox",
+    width: "auto",
+    height: "auto",
+    flexGrow: 1,
+    backgroundColor: "#161b22",
+    borderStyle: "round",
+    borderColor: "#ff7b72",
+    title: "Styled Text with Truncation",
+    padding: 1,
+    border: true,
+  });
+  rightColumn.add(styledBox);
+
+  styledText = new Text(renderer, {
+    id: "styledText",
+    content: t`${bold(cyan("Bold Cyan:"))} ${yellow("Yellow text")} ${magenta("and magenta")} ${green("with green parts")} and more styled text that goes on and on`,
+    fg: "#c9d1d9",
+    wrapMode: wrapMode,
+  });
+  styledBox.add(styledText);
+  allTextElements.push(styledText);
+
+  // Footer
+  footer = new Box(renderer, {
+    id: "footer",
+    width: "auto",
+    height: 3,
+    backgroundColor: "#161b22",
+    borderStyle: "single",
+    borderColor: "#30363d",
+    alignItems: "center",
+    justifyContent: "center",
+    border: true,
+  });
+  mainContainer.add(footer);
+
+  footerText = new Text(renderer, {
+    id: "footerText",
+    content: "",
+    fg: "#8b949e",
+  });
+  footer.add(footerText);
+
+  selectionBox = new Box(renderer, {
+    id: "selectionBox",
+    width: "auto",
+    height: 7,
+    backgroundColor: "#0d1117",
+    borderStyle: "single",
+    borderColor: "#30363d",
+    title: "Selection",
+    titleAlignment: "left",
+    flexDirection: "column",
+    gap: 1,
+    padding: 1,
+    border: true,
+  });
+  mainContainer.add(selectionBox);
+
+  selectionStatusText = new Text(renderer, {
+    id: "selectionStatusText",
+    content: "Select text to see details here",
+    fg: "#8b949e",
+  });
+  selectionBox.add(selectionStatusText);
+
+  selectionStartText = new Text(renderer, {
+    id: "selectionStartText",
+    content: "",
+    fg: "#7dd3fc",
+  });
+  selectionBox.add(selectionStartText);
+
+  selectionMiddleText = new Text(renderer, {
+    id: "selectionMiddleText",
+    content: "",
+    fg: "#94a3b8",
+  });
+  selectionBox.add(selectionMiddleText);
+
+  selectionEndText = new Text(renderer, {
+    id: "selectionEndText",
+    content: "",
+    fg: "#7dd3fc",
+  });
+  selectionBox.add(selectionEndText);
+
+  renderer.on("selection", (selection) => {
+    if (!selectionStatusText || !selectionStartText || !selectionMiddleText || !selectionEndText)
+      return;
+
+    const selectedText = selection?.getSelectedText();
+    if (selectedText) {
+      const lines = selectedText.split("\n");
+      const totalLength = selectedText.length;
+
+      if (lines.length > 1) {
+        selectionStatusText.content = `Selected ${lines.length} lines (${totalLength} chars):`;
+        selectionStartText.content = lines[0];
+        selectionMiddleText.content = "...";
+        selectionEndText.content = lines[lines.length - 1];
+      } else if (selectedText.length > 60) {
+        selectionStatusText.content = `Selected ${totalLength} chars:`;
+        selectionStartText.content = selectedText.substring(0, 30);
+        selectionMiddleText.content = "...";
+        selectionEndText.content = selectedText.substring(selectedText.length - 30);
+      } else {
+        selectionStatusText.content = `Selected ${totalLength} chars:`;
+        selectionStartText.content = `"${selectedText}"`;
+        selectionMiddleText.content = "";
+        selectionEndText.content = "";
+      }
+    } else {
+      selectionStatusText.content = "Empty selection";
+      selectionStartText.content = "";
+      selectionMiddleText.content = "";
+      selectionEndText.content = "";
+    }
+  });
+
+  updateFooterText();
+}
+
+function updateFooterText(): void {
+  if (!footerText) return;
+
+  const truncateStatus = truncateEnabled ? "ENABLED" : "DISABLED";
+  const truncateColor = truncateEnabled ? green : yellow;
+  const wrapColor = wrapMode === "none" ? yellow : cyan;
+  footerText.content = t`Truncate: ${truncateColor(bold(truncateStatus))} | Wrap: ${wrapColor(bold(wrapMode.toUpperCase()))} | ${cyan("T")}: toggle truncate | ${cyan("W")}: cycle wrap | ${cyan("R")}: resize | ${cyan("C")}: clear selection | ${cyan("Ctrl+C")}: exit`;
+}
+
+function toggleTruncation(): void {
+  truncateEnabled = !truncateEnabled;
+
+  for (const text of allTextElements) {
+    text.truncate = truncateEnabled;
+  }
+
+  updateFooterText();
+}
+
+function cycleWrapMode(): void {
+  if (wrapMode === "none") {
+    wrapMode = "char";
+  } else if (wrapMode === "char") {
+    wrapMode = "word";
+  } else {
+    wrapMode = "none";
+  }
+
+  for (const text of allTextElements) {
+    text.wrapMode = wrapMode;
+  }
+
+  updateFooterText();
+}
+
+function toggleColumnSizes(): void {
+  if (!leftColumn || !rightColumn) return;
+
+  // Swap flex-grow values to change relative sizes
+  const leftGrow = leftColumn.flexGrow;
+  const rightGrow = rightColumn.flexGrow;
+
+  if (leftGrow === 1 && rightGrow === 1) {
+    // Make left column larger
+    leftColumn.flexGrow = 2;
+    rightColumn.flexGrow = 1;
+  } else if (leftGrow === 2 && rightGrow === 1) {
+    // Make right column larger
+    leftColumn.flexGrow = 1;
+    rightColumn.flexGrow = 2;
+  } else {
+    // Reset to equal
+    leftColumn.flexGrow = 1;
+    rightColumn.flexGrow = 1;
+  }
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: key event type not narrowed in handler
+function handleKeyPress(event: any): void {
+  const key = event.sequence.toLowerCase();
+
+  switch (key) {
+    case "t":
+      toggleTruncation();
+      break;
+    case "w":
+      cycleWrapMode();
+      break;
+    case "r":
+      toggleColumnSizes();
+      break;
+    case "c":
+      renderer?.clearSelection();
+      if (selectionStatusText && selectionStartText && selectionMiddleText && selectionEndText) {
+        selectionStatusText.content = "Selection cleared";
+        selectionStartText.content = "";
+        selectionMiddleText.content = "";
+        selectionEndText.content = "";
+      }
+      break;
+  }
+}
+
+export function run(rendererInstance: CliRenderer): void {
+  createLayout(rendererInstance);
+  rendererInstance.keyInput.on("keypress", handleKeyPress);
+}
+
+export function destroy(rendererInstance: CliRenderer): void {
+  rendererInstance.keyInput.off("keypress", handleKeyPress);
+
+  mainContainer?.destroyRecursively();
+
+  renderer = null;
+  mainContainer = null;
+  header = null;
+  headerText = null;
+  leftColumn = null;
+  rightColumn = null;
+  footer = null;
+  footerText = null;
+  selectionBox = null;
+  selectionStatusText = null;
+  selectionStartText = null;
+  selectionMiddleText = null;
+  selectionEndText = null;
+  singleLineText1 = null;
+  singleLineText2 = null;
+  singleLineText3 = null;
+  multilineText1 = null;
+  multilineText2 = null;
+  styledText = null;
+  allTextElements.length = 0;
+  rendererInstance.clearSelection();
+}
+
+if (import.meta.main) {
+  const renderer = await createCliRenderer({
+    targetFps: 30,
+    exitOnCtrlC: true,
+  });
+  run(renderer);
+  setupCommonDemoKeys(renderer);
+  renderer.start();
+}

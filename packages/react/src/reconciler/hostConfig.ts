@@ -45,8 +45,52 @@ function applyStyle(renderer: CliRenderer, nativeId: number, props: Record<strin
     hasStyle = true;
   }
 
+  // Border / title styling — the engine accepts extended style fields beyond
+  // the shared Style type, mirroring what the core Box widget sends.
+  const extended = style as Record<string, unknown>;
+  if (props.borderStyle !== undefined) {
+    extended.border = props.borderStyle;
+    hasStyle = true;
+  }
+  if (props.borderColor !== undefined) {
+    extended.border_color = props.borderColor;
+    hasStyle = true;
+  }
+  if (props.backgroundColor !== undefined) {
+    extended.bg = props.backgroundColor;
+    hasStyle = true;
+  }
+  if (props.opacity !== undefined) {
+    extended.opacity = props.opacity;
+    hasStyle = true;
+  }
+  if (props.wrap !== undefined) {
+    extended.text_wrap = props.wrap;
+    hasStyle = true;
+  }
+  if (props.truncate !== undefined) {
+    extended.text_truncate = props.truncate;
+    hasStyle = true;
+  }
+  if (props.textAlign !== undefined) {
+    extended.text_align = props.textAlign;
+    hasStyle = true;
+  }
+  if (props.title !== undefined) {
+    // The engine draws a bordered box's title from the node's text content
+    // (aligned via text_align), not from style fields — mirror that here so
+    // the title renders on bordered boxes today.
+    extended.title = props.title;
+    extended.text_align = props.titleAlignment ?? "left";
+    if (props.titleColor !== undefined) {
+      extended.title_color = props.titleColor;
+    }
+    hasStyle = true;
+    renderer.setText(nativeId, String(props.title));
+  }
+
   if (hasStyle) {
-    renderer.setNodeStyle(nativeId, style);
+    renderer.setNodeStyle(nativeId, extended);
   }
 }
 
@@ -97,6 +141,22 @@ function applyLayout(
 
   if (props.layout && typeof props.layout === "object") {
     Object.assign(layout, props.layout);
+    hasLayout = true;
+  }
+
+  // Border widths — reserve layout cells so bordered boxes account for the
+  // border, matching the core Box widget's layout contribution.
+  if (props.border === true) {
+    layout.borderTop = 1;
+    layout.borderRight = 1;
+    layout.borderBottom = 1;
+    layout.borderLeft = 1;
+    hasLayout = true;
+  } else if (Array.isArray(props.border) && props.border.length > 0) {
+    layout.borderTop = props.border.includes("top") ? 1 : 0;
+    layout.borderRight = props.border.includes("right") ? 1 : 0;
+    layout.borderBottom = props.border.includes("bottom") ? 1 : 0;
+    layout.borderLeft = props.border.includes("left") ? 1 : 0;
     hasLayout = true;
   }
 
@@ -222,18 +282,26 @@ export function makeHostConfig(renderer: CliRenderer) {
     },
     commitMount(): void {},
 
-    prepareUpdate(
-      _instance: BetterTUIInstance,
+    // react-reconciler 0.33 (React 19) passes no update payload — the host
+    // config must diff old vs new props itself and apply only the changes.
+    commitUpdate(
+      instance: BetterTUIInstance,
       _type: string,
-      _oldProps: Record<string, unknown>,
+      oldProps: Record<string, unknown>,
       newProps: Record<string, unknown>,
-    ): Record<string, unknown> {
-      return newProps;
-    },
-
-    commitUpdate(instance: BetterTUIInstance, updatePayload: Record<string, unknown>): void {
-      instance.props = { ...instance.props, ...updatePayload };
-      applyProps(renderer, instance.nativeId, updatePayload);
+    ): void {
+      const changed: Record<string, unknown> = {};
+      let hasChanges = false;
+      for (const key of Object.keys(newProps)) {
+        if (key === "children" || key === "ref") continue;
+        if (oldProps[key] !== newProps[key]) {
+          changed[key] = newProps[key];
+          hasChanges = true;
+        }
+      }
+      if (!hasChanges) return;
+      instance.props = { ...instance.props, ...changed };
+      applyProps(renderer, instance.nativeId, changed);
     },
 
     commitTextUpdate(textInstance: BetterTUITextInstance, _oldText: string, newText: string): void {

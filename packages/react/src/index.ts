@@ -21,6 +21,7 @@ export { createRoot } from "./reconciler/renderer";
 export type {
   BaseProps,
   BetterTUIElementType,
+  BorderSide,
   BoxProps,
   InputProps,
   ScrollBoxProps,

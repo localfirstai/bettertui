@@ -1,15 +1,23 @@
 # Examples
 
-Runnable examples live in `packages/examples/typescript/` — built directly on `@bettertui/core` and the native Rust engine (no React). 64 examples across categories: rendering, layout, input, widgets, animation, performance, terminal, and more.
+Examples live in `packages/examples/` in two flavors that cover the same demos:
 
-Each example exports `meta` + `Example` + `run(keyInput)` + `destroy(keyInput)`.
+- `vanilla-ts/` (`@bettertui/examples`) — built directly on `@bettertui/core` and the native Rust engine (no React). Each example exports `meta` + `Example` + `run(keyInput)` + `destroy(keyInput)`.
+- `react/` (`@bettertui/examples-react`) — the same examples as React function components rendered through `@bettertui/react` (`createRoot`, JSX, hooks).
+
+Categories: rendering, layout, input, widgets, animation, split-footer surfaces, and more.
 
 ## Running
 
 ```bash
 pnpm --filter @bettertui/core build:native
+
+# vanilla-ts (core-only)
 pnpm --filter @bettertui/examples dev            # interactive launcher
 pnpm --filter @bettertui/examples dev <slug>     # single example
+
+# react
+pnpm --filter @bettertui/examples-react dev      # interactive launcher
 ```
 
 ## Other apps

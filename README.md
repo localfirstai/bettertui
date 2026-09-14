@@ -45,10 +45,13 @@ pnpm --filter @bettertui/core build:native  # Rust addon (bettertui_engine.node)
 
 ### Run examples
 
+Examples come in two flavors: `vanilla-ts` (core-only) and `react`.
+
 ```bash
 pnpm --filter @bettertui/core build:native
-pnpm --filter @bettertui/examples dev          # interactive browser
-pnpm --filter @bettertui/examples dev <slug>    # single example
+pnpm --filter @bettertui/examples dev           # vanilla-ts interactive browser
+pnpm --filter @bettertui/examples dev <slug>     # vanilla-ts single example
+pnpm --filter @bettertui/examples-react dev      # react interactive browser
 ```
 
 ## Repo structure
@@ -63,7 +66,7 @@ packages/
 ├── react/         @bettertui/react    — React adapter (reconciler, hooks, components)
 ├── solid/         @bettertui/solid    — SolidJS adapter (placeholder)
 ├── performance/   @bettertui/performance — Vitest benchmarks
-└── examples/      @bettertui/examples — 64 TypeScript examples
+└── examples/      @bettertui/examples (vanilla-ts) and @bettertui/examples-react — the same examples in two flavors
 apps/
 └── website/       @bettertui/website  — Astro documentation site
 docs/
@@ -81,7 +84,8 @@ docs/
 | [`@bettertui/solid`](https://github.com/localfirstai/bettertui/tree/main/packages/solid) | ⏳ Placeholder | SolidJS adapter — `packages/solid` is a placeholder directory with stub structure |
 | [`@bettertui/shared`](https://www.npmjs.com/package/@bettertui/shared) | ✅ Implemented | Type-only foundation (internal, re-exported by core) |
 | [`@bettertui/performance`](https://github.com/localfirstai/bettertui/tree/main/packages/performance) | ✅ Implemented | Vitest benchmark suite |
-| [`@bettertui/examples`](https://github.com/localfirstai/bettertui/tree/main/packages/examples) | ✅ Implemented | 64 TypeScript examples runnable on `@bettertui/core` |
+| [`@bettertui/examples`](https://github.com/localfirstai/bettertui/tree/main/packages/examples) | ✅ Implemented | Vanilla-ts examples runnable on `@bettertui/core` |
+| [`@bettertui/examples-react`](https://github.com/localfirstai/bettertui/tree/main/packages/examples/react) | ✅ Implemented | The same examples built with `@bettertui/react` (React 19) |
 | [`bettertui_engine`](https://crates.io/crates/bettertui_engine) ([docs.rs](https://docs.rs/bettertui_engine)) | ✅ Implemented | Rust engine: rendering, layout, text, input, animation, PTY, syntax highlighting |
 
 ## Tech stack

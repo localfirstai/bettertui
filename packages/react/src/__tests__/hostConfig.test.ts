@@ -133,17 +133,30 @@ describe("makeHostConfig", () => {
     expect(renderer.setText).toHaveBeenLastCalledWith(ti.nativeId, "new");
   });
 
-  it("commitUpdate merges props and calls applyProps", () => {
+  it("commitUpdate diffs props and calls applyProps", () => {
     const renderer = makeMockRenderer();
     const cfg = makeHostConfig(renderer as never);
 
     const instance = cfg.createInstance("box", { width: 10 });
     vi.clearAllMocks();
-    cfg.commitUpdate(instance, { width: 20, fg: "blue" });
+    // react-reconciler 0.33 (React 19) passes (instance, type, oldProps, newProps).
+    cfg.commitUpdate(instance, "box", { width: 10 }, { width: 20, fg: "blue" });
 
     expect(instance.props.width).toBe(20);
     expect(renderer.setNodeStyle).toHaveBeenCalled();
     expect(renderer.setNodeLayout).toHaveBeenCalled();
+  });
+
+  it("commitUpdate skips unchanged props", () => {
+    const renderer = makeMockRenderer();
+    const cfg = makeHostConfig(renderer as never);
+
+    const instance = cfg.createInstance("box", { width: 10 });
+    vi.clearAllMocks();
+    cfg.commitUpdate(instance, "box", { width: 10 }, { width: 10 });
+
+    expect(renderer.setNodeStyle).not.toHaveBeenCalled();
+    expect(renderer.setNodeLayout).not.toHaveBeenCalled();
   });
 
   it("resetAfterCommit calls renderer.render()", () => {
