@@ -64,6 +64,42 @@ jobs:
       - name: Cargo test (workspace)
         run: cargo test --workspace --manifest-path packages/core/Cargo.toml
 
+  e2e:
+    name: E2E (examples TUI, real PTY)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.4.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/core
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: pnpm install --frozen-lockfile
+      - name: Build dependencies (core + react)
+        run: pnpm turbo run build --filter=@bettertui/examples --filter=@bettertui/examples-react
+      - name: Vanilla examples e2e (bun boot + tsx runner parity + interactions)
+        run: pnpm turbo run test:e2e --filter=@bettertui/examples
+      - name: React launcher e2e (menu flow + component smoke)
+        run: pnpm turbo run test:e2e --filter=@bettertui/examples-react
+      - name: Upload e2e artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: |
+            packages/examples/vanilla-ts/logs/e2e
+            packages/examples/react/logs/e2e
+          if-no-files-found: ignore
+
   docs:
     name: Docs (link check)
     runs-on: ubuntu-latest

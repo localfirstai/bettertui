@@ -24,7 +24,7 @@ export const REACT_EXAMPLES: readonly ReactExample[] = [
   { id: "canvas", index: 7, marker: "Welcome back!" },
   { id: "textarea", index: 8, marker: "Textarea Component Example" },
   { id: "textNode", index: 9, marker: "TextNode Component Example" },
-  { id: "inputSelectLayout", index: 10, marker: "Size Select" },
+  { id: "inputSelectLayout", index: 10, marker: "INPUT & SELECT LAYOUT" },
   { id: "layoutSystem", index: 11, marker: "Horizontal Layout" },
   {
     id: "nestedZindex",
