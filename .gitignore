@@ -58,3 +58,6 @@ logs/
 
 # Agent/tool scratch files
 .tmp*
+
+# Local task registry (org rule: never commit tasks/)
+/tasks/
