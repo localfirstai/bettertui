@@ -1,5 +1,5 @@
 ---
-import { GithubIcon, LogoIcon } from "@components/icon";
+import { GithubIcon } from "@components/icon";
 import {
   GITHUB_CONTRIBUTING_URL,
   GITHUB_DISCUSSIONS_URL,
@@ -16,34 +16,105 @@ const year = new Date().getFullYear();
     <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
       <div class="col-span-2 md:col-span-1">
         <a href="/" class="flex items-center gap-2.5">
-          <span class="block h-8 w-8 text-terminal [&>svg]:h-full [&>svg]:w-full">
-            <LogoIcon />
+          <img
+            src="/icons/logo.webp"
+            alt=""
+            width="256"
+            height="256"
+            class="h-8 w-8"
+            loading="lazy"
+          />
+          <span class="font-sans text-lg font-semibold tracking-tight">
+            BetterTUI
           </span>
-          <span class="font-sans text-lg font-semibold tracking-tight">BetterTUI</span>
         </a>
         <p class="mt-3 text-sm text-muted-foreground">
-          The TypeScript-first toolkit for building beautiful, interactive terminal interfaces.
+          The TypeScript-first toolkit for building beautiful, interactive
+          terminal interfaces.
         </p>
       </div>
 
       <div>
         <h2 class="mb-3 text-sm font-semibold">Product</h2>
         <ul class="space-y-2">
-          <li><a href="/getting-started/introduction" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Documentation</a></li>
-          <li><a href="/components/overview" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Components</a></li>
-          <li><a href="/api/core" class="text-sm text-muted-foreground transition-colors hover:text-foreground">API Reference</a></li>
-          <li><a href="/benchmark" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Benchmarks</a></li>
-          <li><a href="/blog" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Blog</a></li>
+          <li>
+            <a
+              href="/getting-started/introduction"
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Documentation
+            </a>
+          </li>
+          <li>
+            <a
+              href="/components/overview"
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Components
+            </a>
+          </li>
+          <li>
+            <a
+              href="/api/core"
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              API Reference
+            </a>
+          </li>
+          <li>
+            <a
+              href="/benchmark"
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Benchmarks
+            </a>
+          </li>
+          <li>
+            <a
+              href="/blog"
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Blog
+            </a>
+          </li>
         </ul>
       </div>
 
       <div>
         <h2 class="mb-3 text-sm font-semibold">Resources</h2>
         <ul class="space-y-2">
-          <li><a href="/guides/theming" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Theming</a></li>
-          <li><a href="/guides/custom-widgets" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Custom Widgets</a></li>
-          <li><a href="/guides/animations" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Animations</a></li>
-          <li><a href="/guides/migration-from-ink" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Migration from Ink</a></li>
+          <li>
+            <a
+              href="/guides/theming"
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Theming
+            </a>
+          </li>
+          <li>
+            <a
+              href="/guides/custom-widgets"
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Custom Widgets
+            </a>
+          </li>
+          <li>
+            <a
+              href="/guides/animations"
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Animations
+            </a>
+          </li>
+          <li>
+            <a
+              href="/guides/migration-from-ink"
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Migration from Ink
+            </a>
+          </li>
         </ul>
       </div>
 
@@ -51,7 +122,12 @@ const year = new Date().getFullYear();
         <h2 class="mb-3 text-sm font-semibold">Community</h2>
         <ul class="space-y-2">
           <li>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
               <span class="block h-4 w-4 [&>svg]:h-full [&>svg]:w-full">
                 <GithubIcon />
               </span>
@@ -59,20 +135,46 @@ const year = new Date().getFullYear();
             </a>
           </li>
           <li>
-            <a href={GITHUB_DISCUSSIONS_URL} target="_blank" rel="noopener noreferrer" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Discussions</a>
+            <a
+              href={GITHUB_DISCUSSIONS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Discussions
+            </a>
           </li>
           <li>
-            <a href={GITHUB_ISSUES_URL} target="_blank" rel="noopener noreferrer" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Issues</a>
+            <a
+              href={GITHUB_ISSUES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Issues
+            </a>
           </li>
         </ul>
       </div>
     </div>
 
     <div class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 md:flex-row">
-      <p class="text-sm text-muted-foreground">&copy; {year} BetterTUI. MIT License.</p>
+      <p class="text-sm text-muted-foreground">
+        &copy; {year} BetterTUI. MIT License.
+      </p>
       <div class="flex items-center gap-4">
-        <a href={GITHUB_LICENSE_URL} class="text-sm text-muted-foreground transition-colors hover:text-foreground">License</a>
-        <a href={GITHUB_CONTRIBUTING_URL} class="text-sm text-muted-foreground transition-colors hover:text-foreground">Contributing</a>
+        <a
+          href={GITHUB_LICENSE_URL}
+          class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          License
+        </a>
+        <a
+          href={GITHUB_CONTRIBUTING_URL}
+          class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          Contributing
+        </a>
         <span class="text-sm text-muted-foreground/60">Built with Astro</span>
       </div>
     </div>

@@ -44,24 +44,6 @@ export function GithubIcon(props: IconProps) {
   );
 }
 
-// BetterTUI terminal/box brand mark (used in navbar + footer logotype).
-export function LogoIcon(props: IconProps) {
-  return (
-    <svg
-      {...props}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      aria-hidden="true"
-    >
-      <rect x="2" y="3" width="20" height="18" rx="2" />
-      <polyline points="8 10 11 13 8 16" />
-      <line x1="14" y1="16" x2="16" y2="16" />
-    </svg>
-  );
-}
-
 // Hamburger / menu toggle icon (used in the mobile navbar).
 export function MenuIcon(props: IconProps) {
   return (
