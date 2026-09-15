@@ -3,13 +3,16 @@ import type { BenchAppDef } from "./bench.types";
 export const TERMINAL_WIDTH = 120;
 export const TERMINAL_HEIGHT = 40;
 
-export const WARMUP_FRAMES = 20;
-export const CLEAN_RENDER_FRAMES = 60;
-export const DIRTY_FRAME_SAMPLES = 60;
-export const UPDATE_SAMPLES = 60;
-export const INPUT_SAMPLES = 60;
-export const SCROLL_SAMPLES = 40;
-export const BURST_DURATION_MS = 2000;
+/** `BENCH_QUICK=1` halves every sample count for fast pipeline smoke runs. */
+const QUICK = process.env.BENCH_QUICK === "1";
+
+export const WARMUP_FRAMES = QUICK ? 10 : 20;
+export const CLEAN_RENDER_FRAMES = QUICK ? 30 : 60;
+export const DIRTY_FRAME_SAMPLES = QUICK ? 30 : 60;
+export const UPDATE_SAMPLES = QUICK ? 30 : 60;
+export const INPUT_SAMPLES = QUICK ? 30 : 60;
+export const SCROLL_SAMPLES = QUICK ? 20 : 40;
+export const BURST_DURATION_MS = QUICK ? 1000 : 2000;
 export const SMOOTHNESS_BUDGET_MS = 1000 / 60;
 
 export const BENCH_APPS: BenchAppDef[] = [

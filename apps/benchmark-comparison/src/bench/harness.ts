@@ -1,4 +1,4 @@
-import type { AppMetrics, BenchAppDef, FrameworkId } from "./bench.types";
+import type { AppMetrics, BenchAppDef, FrameworkId, PhaseStats } from "./bench.types";
 import {
   BURST_DURATION_MS,
   CLEAN_RENDER_FRAMES,
@@ -60,6 +60,13 @@ function mean(values: number[]): number {
   return sum / values.length;
 }
 
+function median(values: number[]): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
 function p95(values: number[]): number {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
@@ -67,9 +74,30 @@ function p95(values: number[]): number {
   return sorted[idx];
 }
 
+function stddev(values: number[]): number {
+  if (values.length < 2) return 0;
+  const m = mean(values);
+  let variance = 0;
+  for (const v of values) variance += (v - m) ** 2;
+  return Math.sqrt(variance / (values.length - 1));
+}
+
 function rounded(value: number, decimals = 3): number {
   const factor = 10 ** decimals;
   return Math.round(value * factor) / factor;
+}
+
+function phaseStats(times: number[]): PhaseStats {
+  const m = mean(times);
+  const sd = stddev(times);
+  return {
+    samples: times.length,
+    meanMs: rounded(m),
+    medianMs: rounded(median(times)),
+    p95Ms: rounded(p95(times)),
+    stddevMs: rounded(sd),
+    cvPercent: rounded(m > 0 ? (sd / m) * 100 : 0, 2),
+  };
 }
 
 /**
@@ -100,13 +128,16 @@ async function collect(
 async function estimate(step: () => Promise<void> | void, passes = 4): Promise<number> {
   const times: number[] = [];
   await collect(times, passes, step, ESTIMATE_TIME_CAP_MS);
-  return mean(times);
+  return median(times);
 }
 
 /**
  * Run the full post-startup measurement protocol for one app instance:
  * warmup → adaptive estimates → clean/dirty/update sampling → input/scroll
  * latency (when applicable) → sustained burst for fps/smoothness/cpu/memory.
+ *
+ * Headline time metrics are medians (robust against GC pauses and scheduler
+ * noise); the full distributions are exposed via `stats`.
  *
  * `importMs` and `startupMs` are measured by the caller (process-level and
  * framework-specific) and merged into the result here.
@@ -162,7 +193,7 @@ export async function measureApp(
       target.pressKey("a");
       return nextTick().then(render);
     });
-    inputLatencyMs = rounded(mean(inputTimes));
+    inputLatencyMs = rounded(median(inputTimes));
     inputCount = inputTimes.length;
   }
 
@@ -178,7 +209,7 @@ export async function measureApp(
       handle.scroll(3);
       return render();
     });
-    scrollLatencyMs = rounded(mean(scrollTimes));
+    scrollLatencyMs = rounded(median(scrollTimes));
     scrollCount = scrollTimes.length;
   }
 
@@ -189,12 +220,17 @@ export async function measureApp(
   const burstTargetMs = Math.min(BURST_DURATION_MS, Math.max(BURST_MIN_MS, dirtyEstimate * 8));
   const burstTimes: number[] = [];
   let burstElapsed = 0;
+  let rssPeak = rssBeforeBurst;
   while (true) {
     const t0 = performance.now();
     handle.mutateMany();
     await render();
     burstTimes.push(performance.now() - t0);
     burstElapsed = performance.now() - burstStart;
+    if (burstTimes.length % 32 === 0) {
+      const rss = process.memoryUsage.rss();
+      if (rss > rssPeak) rssPeak = rss;
+    }
     if (burstTimes.length >= BURST_MAX_FRAMES) break;
     if (burstElapsed >= BURST_HARD_CAP_MS) break;
     if (burstElapsed >= burstTargetMs && burstTimes.length >= MIN_SAMPLES) break;
@@ -202,6 +238,7 @@ export async function measureApp(
   const cpuDelta = process.cpuUsage(cpuBefore);
   const cpuPercent = ((cpuDelta.user + cpuDelta.system) / 1000 / burstElapsed) * 100;
   const rssAfterBurst = process.memoryUsage.rss();
+  if (rssAfterBurst > rssPeak) rssPeak = rssAfterBurst;
 
   forceGc();
   const mem = process.memoryUsage();
@@ -214,11 +251,11 @@ export async function measureApp(
     nodeCount: handle.nodeCount,
     importMs: rounded(processMetrics.importMs),
     startupMs: rounded(processMetrics.startupMs),
-    renderMs: rounded(mean(cleanTimes)),
+    renderMs: rounded(median(cleanTimes)),
     renderP95Ms: rounded(p95(cleanTimes)),
-    frameGenerateMs: rounded(mean(dirtyTimes)),
+    frameGenerateMs: rounded(median(dirtyTimes)),
     frameP95Ms: rounded(p95(dirtyTimes)),
-    updateLatencyMs: rounded(mean(updateTimes)),
+    updateLatencyMs: rounded(median(updateTimes)),
     updateP95Ms: rounded(p95(updateTimes)),
     inputLatencyMs,
     scrollLatencyMs,
@@ -228,7 +265,13 @@ export async function measureApp(
     terminalThroughputCps: rounded(CELLS_PER_FRAME * fps),
     memoryRssMb: rounded(mem.rss / 1024 / 1024),
     memoryHeapMb: rounded(mem.heapUsed / 1024 / 1024),
+    memoryRssPeakMb: rounded(rssPeak / 1024 / 1024),
     continuousRenderCostMb: rounded((rssAfterBurst - rssBeforeBurst) / 1024 / 1024),
+    stats: {
+      clean: phaseStats(cleanTimes),
+      dirty: phaseStats(dirtyTimes),
+      update: phaseStats(updateTimes),
+    },
     samples: {
       cleanCount: cleanTimes.length,
       dirtyCount: dirtyTimes.length,

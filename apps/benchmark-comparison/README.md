@@ -23,36 +23,76 @@ workspace link).
   lines, animation, terminal-scroll 2k, stress ~51k) into a headless
   120×40 test renderer.
 - Per workload the harness measures: module import time, startup time,
-  dirty-frame render time (median of repeated renders), single-update time,
-  bulk-update time, computed FPS, and process RSS.
-- Each framework×workload pair runs in a **fresh process**, repeated 20×;
-  the orchestrator pairs runs and emits aggregates. Failures (e.g. OpenTUI
-  hitting its native renderable cap) are recorded as structured results, not
-  hidden.
+  dirty-frame render time, single-update time, bulk-update time, input
+  latency, scroll latency, computed FPS, smoothness, CPU, process RSS
+  (final + burst peak), and install size.
+- Every framework×workload pair runs in a **fresh process, repeated
+  `--runs` times** (default 3). Within a run, each timing phase collects up
+  to 60 samples; headline numbers are **medians** (robust against GC pauses
+  and scheduler noise) with the full distribution (mean/p95/stddev/CV%)
+  stored in `stats`. Across runs the orchestrator takes the element-wise
+  median and records reproducibility as a `stability` block (CV% of frame
+  time, fps and RSS, plus failed-run count).
+- Per-run raw outputs are snapshotted to `results/runs/` before aggregation,
+  so any run can be audited afterwards.
 - Frame timing is wall-clock `performance.now()` around the framework's own
   render entry (`renderer.loop()` for OpenTUI, `renderer.render()` for
   BetterTUI) — the only fair common basis across the two APIs.
+- Failures (e.g. OpenTUI hitting its native renderable cap) are recorded as
+  structured results, not hidden; a build failure skips the remaining
+  repeats for that pair.
 
 ## Usage
 
 ```bash
 pnpm --filter @bettertui/benchmark-comparison install
-pnpm --filter @bettertui/benchmark-comparison bench        # full run, both frameworks
-pnpm --filter @bettertui/benchmark-comparison bench:ot     # OpenTUI only
-pnpm --filter @bettertui/benchmark-comparison bench:bt     # BetterTUI only
-pnpm --filter @bettertui/benchmark-comparison compare      # aggregate + export website data
+
+pnpm --filter @bettertui/benchmark-comparison bench              # full run, both frameworks, 3 runs
+pnpm --filter @bettertui/benchmark-comparison bench:quick        # smoke run: --quick --runs=2
+pnpm --filter @bettertui/benchmark-comparison bench:ot           # OpenTUI only
+pnpm --filter @bettertui/benchmark-comparison bench:bt           # BetterTUI only
+pnpm --filter @bettertui/benchmark-comparison compare            # aggregate + archive + export website data
+pnpm --filter @bettertui/benchmark-comparison compare:local      # aggregate + archive, no website export
+pnpm --filter @bettertui/benchmark-comparison bench:diff         # regression diff of the 2 newest archives
 pnpm --filter @bettertui/benchmark-comparison typecheck
 pnpm --filter @bettertui/benchmark-comparison lint
 ```
 
+Extra orchestrator flags (pass through `bun run src/bench/orchestrator.ts --<flag>`):
+
+- `--runs=N` — fresh-process repeats per pair (1–20, default 3)
+- `--app=hello-world,counter` — restrict to specific workloads
+- `--quick` — halve every sample count (same as `BENCH_QUICK=1`)
+- `--framework=opentui|bettertui` — restrict to one framework
+- `--manifest-only` — regenerate `manifest.json` without measuring
+
+The orchestrator warns when the machine's load average exceeds the CPU count
+— results taken under load are noisy and should be re-run.
+
 Run the scripts **from this directory only** — resolving from elsewhere can
 silently pull packages from the bun cache.
 
+## Analysis features
+
+- **Verdict noise band** — `compare` only declares a winner when the frame
+  time gap exceeds `max(5%, 2× cross-run frame CV)`; smaller gaps are
+  reported as `Even`. This stops run-to-run noise from manufacturing wins.
+- **Parity guard** — if the two frameworks end up with >10% different node
+  counts for the same workload (workload drift after an API change), the
+  summary flags it instead of comparing apples to oranges.
+- **History + regression diff** — every `compare` archives its
+  `comparison.json` under `results/history/<timestamp>/`; `bench:diff`
+  compares the two newest archives per app/framework/metric and flags
+  adverse moves beyond ±10%.
+
 ## Output
 
-- `results/raw/<framework>/<app>.json` — per-run raw measurements (git-ignored)
+- `results/raw/<framework>/<app>.json` — aggregated (median-of-runs) result
+  per pair, consumed by the exporter
+- `results/runs/<framework>/<app>.r<k>.json` — per-run snapshots (git-ignored)
 - `results/comparison.json` — paired aggregates consumed by the exporter
-- `results/manifest.json` — environment record (runtime, OS, CPU, versions)
+- `results/history/<timestamp>/comparison.json` — frozen archive per compare
+- `results/manifest.json` — environment record (runtime, OS, CPU, loadavg, versions)
 - `results/summary.md` — human-readable summary table
 
 `compare` also regenerates `apps/website/src/lib/bench/measuredData.ts` from
@@ -86,6 +126,10 @@ Where each framework wins:
   (RSS 133 vs 335 MB on large-list, 91 vs 284 MB on large-tree), module
   import time (~2–3× faster), and it builds+renders workloads beyond
   OpenTUI's native renderable cap.
+
+Note: results above predate the v2 harness (means, single run). The next
+full run reports medians with stability data — expect small shifts in
+absolute numbers, and `Even` verdicts where gaps are inside the noise band.
 
 ### OpenTUI native renderable cap
 

@@ -7,6 +7,17 @@ export interface BenchAppDef {
   scale?: number;
 }
 
+/** Distribution shape of one timing phase. */
+export interface PhaseStats {
+  samples: number;
+  meanMs: number;
+  medianMs: number;
+  p95Ms: number;
+  stddevMs: number;
+  /** Coefficient of variation (stddev / mean × 100) — dispersion indicator. */
+  cvPercent: number;
+}
+
 export interface AppMetrics {
   framework: FrameworkId;
   app: string;
@@ -17,13 +28,13 @@ export interface AppMetrics {
   /** Renderer creation + app build + first frame. */
   startupMs: number;
 
-  /** Clean frame (no state changes) mean. */
+  /** Clean frame (no state changes) median. */
   renderMs: number;
   renderP95Ms: number;
-  /** Dirty frame (bulk mutation + render) mean. */
+  /** Dirty frame (bulk mutation + render) median. */
   frameGenerateMs: number;
   frameP95Ms: number;
-  /** Single-node mutation + render mean. */
+  /** Single-node mutation + render median. */
   updateLatencyMs: number;
   updateP95Ms: number;
   /** Keypress through the real input pipeline → frame. Null when the app has no input. */
@@ -41,8 +52,21 @@ export interface AppMetrics {
   terminalThroughputCps: number;
   memoryRssMb: number;
   memoryHeapMb: number;
+  /** Highest RSS observed across the burst window. */
+  memoryRssPeakMb: number;
   /** RSS growth across the burst window. */
   continuousRenderCostMb: number;
+
+  /** Full distribution of the three timing phases. */
+  stats?: { clean: PhaseStats; dirty: PhaseStats; update: PhaseStats };
+  /** Cross-run stability, filled by the orchestrator when --runs > 1. */
+  stability?: {
+    runs: number;
+    failedRuns: number;
+    frameCvPercent: number;
+    fpsCvPercent: number;
+    rssCvPercent: number;
+  };
 
   samples: {
     cleanCount: number;
@@ -83,7 +107,11 @@ export interface RunManifest {
   os: string;
   arch: string;
   cpuModel: string;
+  /** os.loadavg() at manifest time — compare against cpu count to judge noise. */
+  loadavg: number[];
   terminal: { width: number; height: number };
+  /** Repeats per framework×app pair configured for this run. */
+  runsPlanned: number;
   frameworks: FrameworkMeta[];
 }
 

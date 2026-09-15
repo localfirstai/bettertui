@@ -1,7 +1,7 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AppComparison, ComparisonReport, RawResult } from "./bench.types";
+import type { AppComparison, AppMetrics, ComparisonReport, RawResult } from "./bench.types";
 import { BENCH_APPS } from "./definitions";
 
 const APP_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -24,11 +24,35 @@ function cell(result: RawResult): string {
   return isFailed(result) ? "BUILD FAILED" : "ok";
 }
 
-function fmtRatio(bettertui: number, opentui: number, higherIsBetter = false): string {
-  if (opentui === 0) return "—";
-  const ratio = bettertui / opentui;
-  const better = higherIsBetter ? ratio > 1 : ratio < 1;
-  return `${ratio.toFixed(2)}x ${better ? "(BT)" : "(OT)"}`;
+/**
+ * Noise band for verdicts, in percent: at least 5%, widened to twice the
+ * worse framework's cross-run frame-time CV when stability data exists.
+ */
+function noiseBandPercent(ot: AppMetrics, bt: AppMetrics): number {
+  const cv = Math.max(ot.stability?.frameCvPercent ?? 0, bt.stability?.frameCvPercent ?? 0);
+  return Math.max(5, Math.min(50, 2 * cv));
+}
+
+function verdictOf(bt: number, ot: number, bandPercent: number): string {
+  if (ot === 0) return "—";
+  const ratio = bt / ot;
+  if (Math.abs(1 - ratio) * 100 < bandPercent) return `Even (<${bandPercent.toFixed(0)}%)`;
+  const factor = ratio < 1 ? 1 / ratio : ratio;
+  const winner = ratio < 1 ? "BT" : "OT";
+  return `${winner} ${factor.toFixed(2)}x`;
+}
+
+function parityWarnings({ app, opentui: ot, bettertui: bt }: AppComparison): string[] {
+  if (isFailed(ot) || isFailed(bt)) return [];
+  const maxNodes = Math.max(ot.nodeCount, bt.nodeCount);
+  if (maxNodes === 0) return [];
+  const drift = Math.abs(ot.nodeCount - bt.nodeCount) / maxNodes;
+  if (drift > 0.1) {
+    return [
+      `- ${app.label}: nodeCount drift ${Math.round(drift * 100)}% (OT ${ot.nodeCount} vs BT ${bt.nodeCount}) — workloads may not be identical`,
+    ];
+  }
+  return [];
 }
 
 function main(): void {
@@ -62,11 +86,20 @@ function main(): void {
   const outPath = join(RESULTS_DIR, "comparison.json");
   writeFileSync(outPath, JSON.stringify(report, null, 2));
 
+  const historyDir = join(RESULTS_DIR, "history", new Date().toISOString().replace(/[-:.]/g, ""));
+  mkdirSync(historyDir, { recursive: true });
+  copyFileSync(outPath, join(historyDir, "comparison.json"));
+
+  const parity = results.flatMap(parityWarnings);
+
   const lines: string[] = [];
   lines.push("# OpenTUI vs BetterTUI — measured results");
   lines.push("");
   lines.push(
     `Runtime: ${manifest.runtime} ${manifest.runtimeVersion} · ${manifest.os} · ${manifest.arch} · ${manifest.cpuModel}`,
+  );
+  lines.push(
+    `Load average at start: ${manifest.loadavg.join(" / ")} · ${manifest.runsPlanned} run(s) per pair`,
   );
   for (const meta of manifest.frameworks) {
     lines.push(
@@ -75,19 +108,34 @@ function main(): void {
   }
   lines.push("");
   lines.push(
-    "| App | import OT/BT | startup OT/BT | dirty frame OT/BT | ratio | update OT/BT | fps OT/BT | rss OT/BT |",
+    "Headline values are medians across in-process samples AND repeated fresh-process runs.",
   );
-  lines.push("|---|---|---|---|---|---|---|---|");
+  lines.push(
+    "Verdict noise band: max(5%, 2× cross-run frame CV) — smaller gaps are reported as Even.",
+  );
+  lines.push("");
+  lines.push(
+    "| App | import OT/BT | startup OT/BT | dirty frame OT/BT | verdict | update OT/BT | fps OT/BT | rss OT/BT | runs OT/BT | frame CV% OT/BT |",
+  );
+  lines.push("|---|---|---|---|---|---|---|---|---|---|");
   for (const { app, opentui: ot, bettertui: bt } of results) {
     if (isFailed(ot) || isFailed(bt)) {
-      lines.push(`| ${app.label} | ${cell(ot)} | ${cell(bt)} | — | — | — | — | — |`);
+      lines.push(`| ${app.label} | ${cell(ot)} | ${cell(bt)} | — | — | — | — | — | — | — |`);
       continue;
     }
+    const band = noiseBandPercent(ot, bt);
+    const runs = (m: AppMetrics) => m.stability?.runs ?? 1;
+    const cv = (m: AppMetrics) => m.stability?.frameCvPercent?.toFixed(1) ?? "—";
     lines.push(
-      `| ${app.label} | ${fmtMs(ot.importMs)}/${fmtMs(bt.importMs)} | ${fmtMs(ot.startupMs)}/${fmtMs(bt.startupMs)} | ${fmtMs(ot.frameGenerateMs)}/${fmtMs(bt.frameGenerateMs)} | ${fmtRatio(bt.frameGenerateMs, ot.frameGenerateMs)} | ${fmtMs(ot.updateLatencyMs)}/${fmtMs(bt.updateLatencyMs)} | ${ot.fps.toFixed(1)}/${bt.fps.toFixed(1)} | ${ot.memoryRssMb.toFixed(0)}/${bt.memoryRssMb.toFixed(0)} |`,
+      `| ${app.label} | ${fmtMs(ot.importMs)}/${fmtMs(bt.importMs)} | ${fmtMs(ot.startupMs)}/${fmtMs(bt.startupMs)} | ${fmtMs(ot.frameGenerateMs)}/${fmtMs(bt.frameGenerateMs)} | ${verdictOf(bt.frameGenerateMs, ot.frameGenerateMs, band)} | ${fmtMs(ot.updateLatencyMs)}/${fmtMs(bt.updateLatencyMs)} | ${ot.fps.toFixed(1)}/${bt.fps.toFixed(1)} | ${ot.memoryRssMb.toFixed(0)}/${bt.memoryRssMb.toFixed(0)} | ${runs(ot)}/${runs(bt)} | ${cv(ot)}/${cv(bt)} |`,
     );
   }
   lines.push("");
+  if (parity.length > 0) {
+    lines.push("## Parity warnings");
+    lines.push(...parity);
+    lines.push("");
+  }
   const failures = results.filter(({ opentui: ot, bettertui: bt }) => isFailed(ot) || isFailed(bt));
   if (failures.length > 0) {
     lines.push("## Failures");
@@ -97,10 +145,13 @@ function main(): void {
     }
     lines.push("");
   }
+  lines.push("Archived to results/history/ — run `pnpm bench:diff` against the previous archive.");
   const summaryPath = join(RESULTS_DIR, "summary.md");
   writeFileSync(summaryPath, lines.join("\n"));
   process.stdout.write(`${lines.join("\n")}\n\n`);
-  process.stdout.write(`wrote ${outPath}\nwrote ${summaryPath}\n`);
+  process.stdout.write(
+    `wrote ${outPath}\nwrote ${summaryPath}\nwrote ${historyDir}/comparison.json\n`,
+  );
 }
 
 main();

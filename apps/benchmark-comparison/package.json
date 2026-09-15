@@ -10,9 +10,12 @@
   },
   "scripts": {
     "bench": "bun run src/bench/orchestrator.ts",
+    "bench:quick": "bun run src/bench/orchestrator.ts --quick --runs=2",
     "bench:ot": "bun run src/bench/orchestrator.ts --framework opentui",
     "bench:bt": "bun run src/bench/orchestrator.ts --framework bettertui",
     "compare": "bun run src/bench/compare.ts && bun run src/bench/export-website.ts",
+    "compare:local": "bun run src/bench/compare.ts",
+    "bench:diff": "bun run src/bench/diff.ts",
     "lint": "biome check src/",
     "format": "biome format --write src/",
     "format:check": "biome format src/",

@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -11,12 +12,21 @@ import {
 import * as os from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { FrameworkId, FrameworkMeta, RunManifest } from "./bench.types";
+import { aggregateRuns } from "./aggregate";
+import type {
+  AppMetrics,
+  FailedRunResult,
+  FrameworkId,
+  FrameworkMeta,
+  RawResult,
+  RunManifest,
+} from "./bench.types";
 import { BENCH_APPS, TERMINAL_HEIGHT, TERMINAL_WIDTH } from "./definitions";
 
 const APP_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const RESULTS_DIR = join(APP_ROOT, "results");
 const RUN_TIMEOUT_MS = 240000;
+const DEFAULT_RUNS = 3;
 
 /** On-disk size of a directory tree in KiB (all files, native assets included). */
 function dirSizeKb(path: string): number {
@@ -100,17 +110,61 @@ function frameworkMeta(framework: FrameworkId): FrameworkMeta {
   };
 }
 
-function main(): void {
+interface Options {
+  frameworks: FrameworkId[];
+  apps: typeof BENCH_APPS;
+  runs: number;
+  quick: boolean;
+  manifestOnly: boolean;
+}
+
+function parseOptions(): Options {
   const args = process.argv.slice(2);
-  const onlyFlag = args.find((arg) => arg.startsWith("--framework="));
-  const manifestOnly = args.includes("--manifest-only");
-  const only = onlyFlag ? onlyFlag.split("=")[1] : undefined;
-  if (only && only !== "opentui" && only !== "bettertui") {
-    process.stderr.write(`unknown framework filter: ${only}\n`);
+  const flag = (name: string) => {
+    const arg = args.find((a) => a.startsWith(`--${name}=`));
+    return arg?.slice(name.length + 3);
+  };
+
+  const onlyFramework = flag("framework");
+  if (onlyFramework && onlyFramework !== "opentui" && onlyFramework !== "bettertui") {
+    process.stderr.write(`unknown framework filter: ${onlyFramework}\n`);
     process.exit(1);
   }
-  const frameworks: FrameworkId[] =
-    only === "opentui" || only === "bettertui" ? [only] : ["opentui", "bettertui"];
+
+  const appIdList =
+    flag("app")
+      ?.split(",")
+      .map((id) => id.trim()) ?? [];
+  const unknown = appIdList.filter((id) => !BENCH_APPS.some((a) => a.id === id));
+  if (unknown.length > 0) {
+    process.stderr.write(`unknown app id(s): ${unknown.join(", ")}\n`);
+    process.exit(1);
+  }
+
+  const runs = flag("runs") ? Number.parseInt(flag("runs") as string, 10) : DEFAULT_RUNS;
+  if (!Number.isInteger(runs) || runs < 1 || runs > 20) {
+    process.stderr.write(`--runs must be an integer between 1 and 20\n`);
+    process.exit(1);
+  }
+
+  return {
+    frameworks:
+      onlyFramework === "opentui" || onlyFramework === "bettertui"
+        ? [onlyFramework]
+        : ["opentui", "bettertui"],
+    apps: appIdList.length === 0 ? BENCH_APPS : BENCH_APPS.filter((a) => appIdList.includes(a.id)),
+    runs,
+    quick: args.includes("--quick") || process.env.BENCH_QUICK === "1",
+    manifestOnly: args.includes("--manifest-only"),
+  };
+}
+
+function isFailedResult(result: RawResult): result is FailedRunResult {
+  return (result as FailedRunResult).error !== undefined;
+}
+
+function main(): void {
+  const options = parseOptions();
 
   mkdirSync(RESULTS_DIR, { recursive: true });
 
@@ -121,43 +175,111 @@ function main(): void {
     os: `${process.platform} ${os.release()}`,
     arch: process.arch,
     cpuModel: os.cpus()[0]?.model ?? "unknown",
+    loadavg: os.loadavg().map((v) => Math.round(v * 100) / 100),
     terminal: { width: TERMINAL_WIDTH, height: TERMINAL_HEIGHT },
-    frameworks: frameworks.map(frameworkMeta),
+    runsPlanned: options.runs,
+    frameworks: options.frameworks.map(frameworkMeta),
   };
   writeFileSync(join(RESULTS_DIR, "manifest.json"), JSON.stringify(manifest, null, 2));
-  if (manifestOnly) {
+  if (options.manifestOnly) {
     process.stdout.write("manifest regenerated\n");
     return;
   }
 
+  const cores = os.cpus().length;
+  const load = os.loadavg()[0];
+  if (load > cores) {
+    process.stdout.write(
+      `[bench] WARNING: load average ${load.toFixed(2)} > ${cores} cores — results may be noisy\n`,
+    );
+  }
+  if (options.quick) {
+    process.stdout.write("[bench] quick mode — reduced sample counts\n");
+  }
+
+  const childEnv = options.quick ? { ...process.env, BENCH_QUICK: "1" } : process.env;
+  const runsDir = join(RESULTS_DIR, "runs");
   let failures = 0;
-  for (const framework of frameworks) {
-    for (const app of BENCH_APPS) {
+  const startedAt = Date.now();
+
+  for (const framework of options.frameworks) {
+    for (const app of options.apps) {
+      const pairStart = Date.now();
       const out = join(RESULTS_DIR, "raw", framework, `${app.id}.json`);
-      process.stdout.write(`[bench] ${framework}/${app.id} ... `);
-      const child = spawnSync(
-        process.execPath,
-        [join("src", "bench", "run.ts"), framework, app.id],
-        {
-          cwd: APP_ROOT,
-          stdio: ["ignore", "inherit", "inherit"],
-          timeout: RUN_TIMEOUT_MS,
-        },
-      );
-      if (child.status !== 0 || !existsSync(out)) {
-        failures++;
-        process.stdout.write(`FAILED (exit ${child.status})\n`);
-      } else {
-        process.stdout.write("ok\n");
+      const pairRunsDir = join(runsDir, framework);
+      mkdirSync(pairRunsDir, { recursive: true });
+      process.stdout.write(`[bench] ${framework}/${app.id} (x${options.runs}) ... `);
+
+      const successes: AppMetrics[] = [];
+      let failedRunResult: FailedRunResult | null = null;
+      let spawnFailures = 0;
+
+      for (let runIndex = 1; runIndex <= options.runs; runIndex++) {
+        const child = spawnSync(
+          process.execPath,
+          [join("src", "bench", "run.ts"), framework, app.id],
+          {
+            cwd: APP_ROOT,
+            stdio: ["ignore", "inherit", "inherit"],
+            timeout: RUN_TIMEOUT_MS,
+            env: childEnv,
+          },
+        );
+        if (child.status !== 0 || !existsSync(out)) {
+          spawnFailures++;
+          process.stdout.write(`\n  run ${runIndex}: FAILED (exit ${child.status})`);
+          continue;
+        }
+        const snapshotPath = join(pairRunsDir, `${app.id}.r${runIndex}.json`);
+        copyFileSync(out, snapshotPath);
+        const result = JSON.parse(readFileSync(snapshotPath, "utf8")) as RawResult;
+        if (isFailedResult(result)) {
+          failedRunResult = result;
+          process.stdout.write(`\n  run ${runIndex}: build failed`);
+          break;
+        }
+        successes.push(result);
+        process.stdout.write(`\n  run ${runIndex}: ok`);
       }
+
+      if (failedRunResult) {
+        writeFileSync(out, JSON.stringify(failedRunResult, null, 2));
+        process.stdout.write(` — BUILD FAILED (${Date.now() - pairStart}ms)\n`);
+        continue;
+      }
+      if (successes.length === 0) {
+        failures++;
+        process.stdout.write(` — FAILED (${Date.now() - pairStart}ms)\n`);
+        continue;
+      }
+      const aggregated = aggregateRuns(successes);
+      const stability = aggregated.stability ?? {
+        runs: successes.length,
+        failedRuns: 0,
+        frameCvPercent: 0,
+        fpsCvPercent: 0,
+        rssCvPercent: 0,
+      };
+      aggregated.stability = {
+        ...stability,
+        runs: successes.length,
+        failedRuns: spawnFailures,
+      };
+      writeFileSync(out, JSON.stringify(aggregated, null, 2));
+      process.stdout.write(
+        ` — ok ${successes.length}/${options.runs} runs, ${stability.frameCvPercent}% frame CV (${Date.now() - pairStart}ms)\n`,
+      );
     }
   }
 
+  const elapsedS = Math.round((Date.now() - startedAt) / 1000);
   if (failures > 0) {
-    process.stdout.write(`${failures} run(s) failed — see stderr above\n`);
+    process.stdout.write(`${failures} pair(s) failed — see stderr above (${elapsedS}s total)\n`);
     process.exit(1);
   }
-  process.stdout.write("all runs complete — run `pnpm compare` to build the report\n");
+  process.stdout.write(
+    `all runs complete in ${elapsedS}s — run \`pnpm compare\` to build the report\n`,
+  );
 }
 
 main();
