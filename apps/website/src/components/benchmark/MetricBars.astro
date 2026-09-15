@@ -40,14 +40,14 @@ function fmt(ms: number | null): string {
       </p>
     </div>
 
-    <div class="mx-auto max-w-4xl rounded-xl border border-border bg-card/50 p-6 md:p-8">
+    <div class="mx-auto max-w-4xl rounded-xl border border-border bg-card p-6 shadow-sm dark:border-white/15 md:p-8">
       <!-- Legend -->
       <div class="mb-6 flex items-center justify-center gap-6">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1.5">
           <span class="h-3 w-3 rounded bg-muted-foreground/40"></span>
-          <span class="text-sm text-muted-foreground">OpenTUI</span>
+          <span class="text-sm font-medium text-foreground">OpenTUI</span>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 rounded-full border border-terminal/25 bg-terminal-muted/50 px-3 py-1.5">
           <span class="h-3 w-3 rounded bg-terminal"></span>
           <span class="text-sm font-medium text-terminal">BetterTUI</span>
         </div>
@@ -57,34 +57,36 @@ function fmt(ms: number | null): string {
       <div class="space-y-4">
         {
           chartData.map((d) => (
-            <div class="grid grid-cols-[120px_1fr] items-center gap-4 md:grid-cols-[160px_1fr]">
-              <span class="font-mono text-xs text-muted-foreground md:text-sm">{d.label}</span>
-              <div class="space-y-1">
+            <div class="grid grid-cols-[100px_1fr] items-center gap-4 sm:grid-cols-[120px_1fr] md:grid-cols-[160px_1fr]">
+              <span class="font-mono text-xs font-medium text-foreground md:text-sm">{d.label}</span>
+              <div class="space-y-2">
                 <div class="relative h-5 rounded-md bg-muted-foreground/10">
                   {d.ot !== null ? (
-                    <>
+                    <div class="relative h-full">
                       <div
-                        class="absolute left-0 top-0 h-full rounded-md bg-muted-foreground/40 transition-all duration-500"
+                        class="h-full rounded-md bg-muted-foreground/50 transition-all duration-500"
                         style={`width: ${width(d.ot)}`}
                       />
-                      <span class="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-xs text-muted-foreground">
+                      <span class="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-card/85 px-1 font-mono text-xs font-medium text-foreground shadow-sm">
                         {fmt(d.ot)}
                       </span>
-                    </>
+                    </div>
                   ) : (
-                    <span class="absolute inset-0 flex items-center justify-center font-mono text-xs text-red-400/80">
+                    <span class="absolute inset-0 flex items-center justify-center font-mono text-xs font-medium text-destructive">
                       native renderable cap hit (16,382)
                     </span>
                   )}
                 </div>
-                <div class="relative h-5 rounded-md bg-terminal-muted/10">
-                  <div
-                    class="absolute left-0 top-0 h-full rounded-md bg-terminal transition-all duration-500"
-                    style={`width: ${width(d.bt)}`}
-                  />
-                  <span class="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-xs text-terminal">
-                    {fmt(d.bt)}
-                  </span>
+                <div class="relative h-5 rounded-md bg-terminal-muted/40">
+                  <div class="relative h-full">
+                    <div
+                      class="h-full rounded-md bg-terminal transition-all duration-500"
+                      style={`width: ${width(d.bt)}`}
+                    />
+                    <span class="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-card/85 px-1 font-mono text-xs font-semibold text-terminal shadow-sm">
+                      {fmt(d.bt)}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>

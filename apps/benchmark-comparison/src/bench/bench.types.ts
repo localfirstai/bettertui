@@ -5,6 +5,8 @@ export interface BenchAppDef {
   label: string;
   description: string;
   scale?: number;
+  supportsInput?: boolean;
+  supportsScroll?: boolean;
 }
 
 /** Distribution shape of one timing phase. */
@@ -52,8 +54,8 @@ export interface AppMetrics {
   terminalThroughputCps: number;
   memoryRssMb: number;
   memoryHeapMb: number;
-  /** Highest RSS observed across the burst window. */
-  memoryRssPeakMb: number;
+  /** Highest RSS observed across the burst window when reported by the harness version. */
+  memoryRssPeakMb?: number;
   /** RSS growth across the burst window. */
   continuousRenderCostMb: number;
 

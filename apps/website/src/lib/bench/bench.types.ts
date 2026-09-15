@@ -5,6 +5,8 @@ export interface BenchAppDef {
   label: string;
   description: string;
   scale?: number;
+  supportsInput?: boolean;
+  supportsScroll?: boolean;
 }
 
 export interface AppMetrics {

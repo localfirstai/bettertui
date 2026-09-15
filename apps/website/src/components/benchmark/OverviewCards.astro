@@ -124,9 +124,9 @@ const cards = [
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {
         cards.map((card) => (
-          <article class="group relative overflow-hidden rounded-xl border border-border/60 bg-card/50 p-6 backdrop-blur-sm transition-all duration-300 hover:border-border hover:-translate-y-0.5 hover:shadow-lg">
+          <article class="group relative overflow-hidden rounded-xl border border-border bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-terminal/40 hover:shadow-lg dark:border-white/15">
             <div class="mb-4 flex items-center justify-between">
-              <div class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-terminal-muted text-terminal">
+              <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-terminal-muted text-terminal">
                 <svg
                   class="h-5 w-5"
                   fill="none"
@@ -150,11 +150,11 @@ const cards = [
             <p class="mb-3 text-xs text-muted-foreground">{card.caption}</p>
 
             <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="font-mono text-xs text-muted-foreground/70">OpenTUI</span>
-                <span class="font-mono text-sm text-muted-foreground">{card.otValue}</span>
+              <div class="flex items-center justify-between rounded-md border border-border bg-muted/70 px-2 py-1">
+                <span class="font-mono text-xs text-muted-foreground">OpenTUI</span>
+                <span class="font-mono text-sm font-medium text-foreground">{card.otValue}</span>
               </div>
-              <div class="flex items-center justify-between rounded-md bg-terminal-muted/40 px-2 py-1">
+              <div class="flex items-center justify-between rounded-md border border-terminal/25 bg-terminal-muted/50 px-2 py-1">
                 <span class="font-mono text-xs font-medium text-terminal">BetterTUI</span>
                 <span class="font-mono text-sm font-semibold text-terminal">{card.btValue}</span>
               </div>

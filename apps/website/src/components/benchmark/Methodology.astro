@@ -76,35 +76,35 @@ const generatedOn = new Date(manifest.generatedAt).toLocaleString("en-US", {
     </div>
 
     <!-- Environment -->
-    <div class="mx-auto mb-12 max-w-4xl rounded-xl border border-border/60 bg-card/50 p-6">
+    <div class="mx-auto mb-12 max-w-4xl rounded-xl border border-border bg-card p-3 shadow-sm dark:border-white/15 sm:p-4">
       <div class="grid gap-4 font-mono text-xs sm:grid-cols-2 lg:grid-cols-3">
-        <div>
+        <div class="rounded-lg border border-border bg-muted/60 p-3">
           <div class="text-muted-foreground">Generated</div>
           <div class="mt-1 text-foreground">{generatedOn}</div>
         </div>
-        <div>
+        <div class="rounded-lg border border-border bg-muted/60 p-3">
           <div class="text-muted-foreground">Runtime</div>
           <div class="mt-1 text-foreground">
             {manifest.runtime} {manifest.runtimeVersion}
           </div>
         </div>
-        <div>
+        <div class="rounded-lg border border-border bg-muted/60 p-3">
           <div class="text-muted-foreground">Machine</div>
           <div class="mt-1 text-foreground">
             {manifest.cpuModel} · {manifest.arch}
           </div>
         </div>
-        <div>
+        <div class="rounded-lg border border-border bg-muted/60 p-3">
           <div class="text-muted-foreground">OS</div>
           <div class="mt-1 text-foreground">{manifest.os}</div>
         </div>
-        <div>
+        <div class="rounded-lg border border-border bg-muted/60 p-3">
           <div class="text-muted-foreground">Terminal</div>
           <div class="mt-1 text-foreground">
             {manifest.terminal.width}&times;{manifest.terminal.height} headless
           </div>
         </div>
-        <div>
+        <div class="rounded-lg border border-border bg-muted/60 p-3">
           <div class="text-muted-foreground">Packages</div>
           <div class="mt-1 text-foreground">
             {otMeta?.package}@{otMeta?.version} · {btMeta?.package}@
@@ -117,7 +117,7 @@ const generatedOn = new Date(manifest.generatedAt).toLocaleString("en-US", {
     <div class="grid gap-12 lg:grid-cols-2">
       <!-- Benchmark Apps -->
       <div>
-        <h3 class="mb-6 flex items-center gap-2 font-mono text-sm font-medium uppercase tracking-wider text-muted-foreground">
+        <h3 class="mb-6 flex items-center gap-2 font-mono text-sm font-semibold uppercase tracking-wider text-foreground">
           <svg
             class="h-4 w-4 text-terminal"
             fill="none"
@@ -135,7 +135,7 @@ const generatedOn = new Date(manifest.generatedAt).toLocaleString("en-US", {
         </h3>
         <div class="space-y-3">
           {apps.map((app) => (
-            <div class="flex items-start gap-3 rounded-lg border border-border/50 bg-card/30 p-3 transition-colors hover:border-border">
+            <div class="flex items-start gap-3 rounded-lg border border-border bg-card p-3 shadow-sm transition-colors hover:border-terminal/40 dark:border-white/15">
               <span class="mt-0.5 font-mono text-xs font-medium text-terminal">
                 {app.id}
               </span>
@@ -152,7 +152,7 @@ const generatedOn = new Date(manifest.generatedAt).toLocaleString("en-US", {
 
       <!-- Metrics Collected -->
       <div>
-        <h3 class="mb-6 flex items-center gap-2 font-mono text-sm font-medium uppercase tracking-wider text-muted-foreground">
+        <h3 class="mb-6 flex items-center gap-2 font-mono text-sm font-semibold uppercase tracking-wider text-foreground">
           <svg
             class="h-4 w-4 text-terminal"
             fill="none"
@@ -170,7 +170,7 @@ const generatedOn = new Date(manifest.generatedAt).toLocaleString("en-US", {
         </h3>
         <div class="grid gap-2 sm:grid-cols-2">
           {metrics.map((metric) => (
-            <div class="rounded-lg border border-border/50 bg-card/30 p-3 transition-colors hover:border-border">
+            <div class="rounded-lg border border-border bg-card p-3 shadow-sm transition-colors hover:border-terminal/40 dark:border-white/15">
               <div class="text-sm font-medium">{metric.name}</div>
               <div class="mt-0.5 text-xs text-muted-foreground">
                 {metric.description}
@@ -179,7 +179,7 @@ const generatedOn = new Date(manifest.generatedAt).toLocaleString("en-US", {
           ))}
         </div>
 
-        <div class="mt-6 rounded-lg border border-border/50 bg-card/30 p-4 text-xs leading-relaxed text-muted-foreground">
+        <div class="mt-6 rounded-lg border border-terminal/25 bg-terminal-muted/30 p-4 text-xs leading-relaxed text-muted-foreground">
           <p class="mb-2 font-medium text-foreground">Protocol</p>
           <p>
             Each framework&times;app pair runs in its own fresh process. After

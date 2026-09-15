@@ -1,34 +1,66 @@
 ---
+import CopyButton from "@components/CopyButton.astro";
 import { Button } from "@components/ui/button";
 import { GITHUB_URL } from "@lib/constants";
+
+const benchmarkCommand = "pnpm --filter @bettertui/benchmark-comparison bench";
 ---
 
-<section class="border-t border-border py-24">
+<section class="border-t border-border bg-muted/20 py-24">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div
-      class="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-background via-background to-terminal-muted/20 p-12 text-center md:p-16"
+      class="relative overflow-hidden rounded-3xl border border-terminal/30 bg-gradient-to-br from-background via-muted/60 to-terminal-muted/40 p-8 text-center shadow-xl sm:p-12 md:p-16"
     >
-      <div class="dot-grid pointer-events-none absolute inset-0 opacity-50" />
+      <div class="dot-grid pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" />
+      <div
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-terminal/60 to-transparent"
+        aria-hidden="true"
+      />
+      <div
+        class="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-terminal-muted/30 to-transparent"
+        aria-hidden="true"
+      />
 
-      <div class="relative">
+      <div class="relative mx-auto max-w-2xl">
+        <div
+          class="mb-5 inline-flex items-center gap-2 rounded-full border border-terminal/30 bg-terminal-muted/60 px-3 py-1 font-mono text-xs font-medium text-terminal"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-terminal" aria-hidden="true"></span>
+          Reproducible on your machine
+        </div>
+
         <h2 class="text-section text-balance">Run the benchmarks yourself</h2>
-        <p class="text-section-sub mt-4 text-muted-foreground">
-          Clone the repo and run the benchmark harness locally. All results are reproducible.
+        <p class="text-section-sub mx-auto mt-4 max-w-xl text-muted-foreground">
+          Clone the repo, run the same public packages, and inspect every result locally.
         </p>
 
-        <div class="mx-auto mt-8 flex max-w-md items-center gap-2 rounded-lg border bg-muted px-4 py-2.5 font-mono text-sm">
-          <span class="text-muted-foreground">$</span>
-          <span class="flex-1">pnpm --filter @bettertui/benchmark-comparison bench</span>
+        <div class="code-window mx-auto mt-8 max-w-xl overflow-hidden rounded-xl border border-code-border text-left shadow-xl">
+          <div class="flex items-center justify-between border-b border-code-border px-4 py-2">
+            <span class="font-mono text-xs font-medium text-muted-foreground">Run locally</span>
+            <CopyButton
+              text={benchmarkCommand}
+              label="Copy benchmark command"
+              class="text-muted-foreground hover:bg-white/10 hover:text-foreground"
+            />
+          </div>
+          <div class="flex items-start gap-3 px-4 py-4 font-mono text-sm sm:items-center">
+            <span class="select-none text-terminal" aria-hidden="true">$</span>
+            <code class="min-w-0 flex-1 break-all text-foreground">{benchmarkCommand}</code>
+          </div>
         </div>
 
-        <div class="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <div class="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-            <Button variant="outline" size="lg">View Source</Button>
+            <Button variant="outline" size="lg" className="w-full sm:w-auto">View Source</Button>
           </a>
           <a href="/getting-started/quick-start">
-            <Button size="lg">Try BetterTUI</Button>
+            <Button size="lg" className="w-full sm:w-auto">Try BetterTUI →</Button>
           </a>
         </div>
+
+        <p class="mt-6 font-mono text-xs text-muted-foreground">
+          No workspace links or hidden shortcuts.
+        </p>
       </div>
     </div>
   </div>

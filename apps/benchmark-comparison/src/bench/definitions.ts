@@ -17,7 +17,12 @@ export const SMOOTHNESS_BUDGET_MS = 1000 / 60;
 
 export const BENCH_APPS: BenchAppDef[] = [
   { id: "hello-world", label: "Hello World", description: "Single text node" },
-  { id: "counter", label: "Counter", description: "State + re-render on key" },
+  {
+    id: "counter",
+    label: "Counter",
+    description: "State + re-render on key",
+    supportsInput: true,
+  },
   {
     id: "large-list",
     label: "Large List",
@@ -40,6 +45,7 @@ export const BENCH_APPS: BenchAppDef[] = [
     id: "dashboard",
     label: "Dashboard",
     description: "Mixed bordered panels, stats, input",
+    supportsInput: true,
   },
   {
     id: "markdown-viewer",
@@ -56,6 +62,7 @@ export const BENCH_APPS: BenchAppDef[] = [
     label: "Terminal Scroll",
     description: "2k rows viewport scroll stress",
     scale: 2000,
+    supportsScroll: true,
   },
   {
     id: "stress-test",

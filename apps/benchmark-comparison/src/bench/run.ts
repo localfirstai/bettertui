@@ -1,7 +1,13 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AppMetrics, FailedRunResult, FrameworkId, RawResult } from "./bench.types";
+import type {
+  AppMetrics,
+  BenchAppDef,
+  FailedRunResult,
+  FrameworkId,
+  RawResult,
+} from "./bench.types";
 import { BENCH_APPS, TERMINAL_HEIGHT, TERMINAL_WIDTH } from "./definitions";
 import { type MeasurementTarget, measureApp } from "./harness";
 
@@ -10,6 +16,15 @@ const APP_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 function fail(message: string): never {
   process.stderr.write(`[run] ${message}\n`);
   process.exit(1);
+}
+
+function assertMeasurementCapabilities(app: BenchAppDef, target: MeasurementTarget): void {
+  if (target.handle.supportsInput !== Boolean(app.supportsInput)) {
+    throw new Error(`${app.id} input capability does not match its benchmark definition`);
+  }
+  if (target.handle.supportsScroll !== Boolean(app.supportsScroll)) {
+    throw new Error(`${app.id} scroll capability does not match its benchmark definition`);
+  }
 }
 
 async function main(): Promise<void> {
@@ -78,6 +93,7 @@ async function main(): Promise<void> {
         pressKey: (key) => tr.mockInput.pressKey(key),
       };
     }
+    assertMeasurementCapabilities(appDef, target);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const failure: FailedRunResult = {

@@ -15,6 +15,7 @@
     "bench:bt": "bun run src/bench/orchestrator.ts --framework bettertui",
     "compare": "bun run src/bench/compare.ts && bun run src/bench/export-website.ts",
     "compare:local": "bun run src/bench/compare.ts",
+    "verify:results": "bun run src/bench/verify-results.ts",
     "bench:diff": "bun run src/bench/diff.ts",
     "lint": "biome check src/",
     "format": "biome format --write src/",
