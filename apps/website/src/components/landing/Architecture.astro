@@ -8,10 +8,9 @@
   <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="mx-auto mb-16 max-w-2xl text-center">
       <p class="font-mono text-xs font-medium uppercase tracking-wider text-terminal">How It Works</p>
-      <h2 class="text-section mt-2">Built different from the ground up</h2>
+      <h2 class="text-section mt-2">A small API surface with a clear native boundary.</h2>
       <p class="text-section-sub mt-4 text-muted-foreground">
-        A memory-safe Rust engine underneath a TypeScript-first API. Every layer has a single
-        responsibility.
+        Your application describes the interface. BetterTUI turns that intent into commands, then the native engine lays out and renders the terminal frame.
       </p>
     </div>
 
@@ -30,9 +29,9 @@
           <span class="arch-num arch-num-sky">01</span>
           <div>
             <p class="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-              Layer 1
+              Your app
             </p>
-            <p class="mt-0.5 font-mono text-sm font-semibold">Framework Adapters</p>
+            <p class="mt-0.5 font-mono text-sm font-semibold">Application Layer</p>
           </div>
         </div>
 
@@ -41,20 +40,20 @@
             <div class="arch-adapter-strip bg-cyan-400" aria-hidden="true" />
             <div class="flex items-center gap-2.5">
               <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-cyan-400" aria-hidden="true" />
-              <span class="font-mono text-sm font-medium">@bettertui/react</span>
+              <span class="font-mono text-sm font-medium">Components</span>
             </div>
           </div>
           <div class="relative overflow-hidden rounded-xl border border-border bg-background px-4 py-3.5">
             <div class="arch-adapter-strip bg-sky-500" aria-hidden="true" />
             <div class="flex items-center gap-2.5">
               <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-sky-500" aria-hidden="true" />
-              <span class="font-mono text-sm font-medium">@bettertui/solid</span>
+              <span class="font-mono text-sm font-medium">State + input</span>
             </div>
           </div>
         </div>
 
         <p class="mt-4 text-center text-xs text-muted-foreground">
-          React 19 + SolidJS · First-class reconcilers
+          TypeScript application code · framework adapters can build on the same core
         </p>
       </div>
 
@@ -62,7 +61,7 @@
       <div class="flex flex-col items-center py-2" aria-hidden="true">
         <div class="arch-dash arch-dash-sky h-7" />
         <span class="rounded-full border border-sky-500/20 bg-sky-500/8 px-3 py-1 font-mono text-[11px] text-sky-600 dark:text-sky-400">
-          Component tree → commands
+          UI intent → commands
         </span>
         <div class="arch-dash arch-dash-sky h-6" />
         <svg width="12" height="7" viewBox="0 0 12 7" fill="currentColor" class="text-sky-500 dark:text-sky-400">
@@ -95,16 +94,15 @@
         </div>
 
         <p class="mt-3 font-mono text-xs text-muted-foreground">
-          CommandBuffer · Runtime · Tree Reconciliation
+          Command buffer · runtime · tree reconciliation
         </p>
         <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
-          A thin, intentional TypeScript layer. Orchestrates the bridge between your framework and
-          the native engine.
+          A typed TypeScript layer that batches UI updates and coordinates the boundary between your application and the native engine.
         </p>
         <div class="mt-5 flex items-baseline gap-2 border-t border-blue-500/15 pt-4">
-          <span class="font-mono text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">100%</span>
-          <span class="text-sm font-semibold text-foreground">type-safe</span>
-          <span class="ml-auto font-mono text-xs text-muted-foreground">from JSX props to native bridge</span>
+          <span class="font-mono text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">Typed</span>
+          <span class="text-sm font-semibold text-foreground">command protocol</span>
+          <span class="ml-auto font-mono text-xs text-muted-foreground">from application state to native bridge</span>
         </div>
       </div>
 
@@ -112,7 +110,7 @@
       <div class="flex flex-col items-center py-2" aria-hidden="true">
         <div class="arch-dash arch-dash-green h-7" />
         <span class="rounded-full border border-terminal/25 bg-terminal-muted/50 px-3 py-1 font-mono text-[11px] text-terminal">
-          Layout commands → render output
+          Batched updates → terminal frame
         </span>
         <div class="arch-dash arch-dash-green h-6" />
         <svg width="12" height="7" viewBox="0 0 12 7" fill="currentColor" class="text-terminal">
@@ -153,15 +151,14 @@
         </div>
 
         <p class="relative mt-3 font-mono text-xs text-muted-foreground">
-          Taffy Layout · ANSI Renderer · Arena Allocator
+          Flexbox layout · ANSI renderer · terminal events
         </p>
         <p class="relative mt-2 text-sm leading-relaxed text-muted-foreground">
-          The hot render path runs natively. No garbage collector pressure. Arena allocation with
-          generational indices means no memory leaks possible.
+          The hot render path stays native. Rust ownership and generational node identifiers help the engine reject stale references before they become rendering work.
         </p>
         <div class="relative mt-4 flex flex-wrap gap-2">
           <span class="rounded-full border border-terminal/20 bg-terminal-muted px-3 py-1 font-mono text-xs text-terminal">
-            Zero garbage collection pauses
+            Native render path
           </span>
           <span class="rounded-full border border-terminal/20 bg-terminal-muted px-3 py-1 font-mono text-xs text-terminal">
             Arena allocation
@@ -171,9 +168,9 @@
           </span>
         </div>
         <div class="relative mt-5 flex items-baseline gap-2 border-t border-terminal/15 pt-4">
-          <span class="font-mono text-2xl font-bold tracking-tight text-terminal">10–50×</span>
-          <span class="text-sm font-semibold text-foreground">faster rendering</span>
-          <span class="ml-auto font-mono text-xs text-muted-foreground">vs pure-JS equivalent</span>
+          <span class="font-mono text-2xl font-bold tracking-tight text-terminal">Measured</span>
+          <span class="text-sm font-semibold text-foreground">in public</span>
+          <a href="/benchmark" class="ml-auto font-mono text-xs text-terminal underline-offset-2 hover:underline">inspect the benchmarks →</a>
         </div>
       </div>
     </div>

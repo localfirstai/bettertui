@@ -1,7 +1,7 @@
 ---
 import { GithubIcon } from "@components/icon";
 import { Button } from "@components/ui/button";
-import { GITHUB_DISCUSSIONS_URL, GITHUB_URL } from "@lib/constants";
+import { GITHUB_DISCUSSIONS_URL, GITHUB_MILESTONES_URL, GITHUB_URL } from "@lib/constants";
 ---
 
 <section class="border-t border-border py-24">
@@ -24,20 +24,22 @@ import { GITHUB_DISCUSSIONS_URL, GITHUB_URL } from "@lib/constants";
       <div class="relative">
         <div class="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 font-mono text-xs font-medium text-amber-600 dark:text-amber-400">
           <span aria-hidden="true">⚠</span>
-          Early Beta — not production-ready
+          Early preview — not production-ready
         </div>
 
         <h2 class="text-section text-balance">
-          Help shape what BetterTUI becomes
+          If this direction matters to you, your support matters to the project.
         </h2>
         <p class="text-section-sub mx-auto mt-4 max-w-lg text-muted-foreground">
-          We're in early beta and actively refining the API with early adopters.
-          Star the repo, try it out, and tell us what's broken.
+          I am building BetterTUI in public, one careful decision at a time. A star on the repository is a small signal that helps other builders find the work and gives me real momentum to keep investing in it.
         </p>
 
         <div class="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <a href="/getting-started/quick-start">
-            <Button size="lg">Try the Beta →</Button>
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+            <Button size="lg">
+              <GithubIcon class="h-4 w-4" />
+              Star the repository
+            </Button>
           </a>
           <a
             href={GITHUB_DISCUSSIONS_URL}
@@ -45,22 +47,22 @@ import { GITHUB_DISCUSSIONS_URL, GITHUB_URL } from "@lib/constants";
             rel="noopener noreferrer"
           >
             <Button variant="outline" size="lg">
-              <GithubIcon class="h-4 w-4" />
-              Join the Discussion
+              Share what you need
             </Button>
           </a>
         </div>
 
         <p class="mt-6 font-mono text-xs text-muted-foreground">
-          MIT licensed · Built in public on{" "}
+          MIT licensed · You can also follow the{" "}
           <a
-            href={GITHUB_URL}
+            href={GITHUB_MILESTONES_URL}
             target="_blank"
             rel="noopener noreferrer"
             class="underline-offset-2 hover:underline"
           >
-            GitHub
+            roadmap
           </a>
+          {" "}or start with the <a href="/getting-started/quick-start" class="underline-offset-2 hover:underline">quick start</a>.
         </p>
       </div>
     </div>

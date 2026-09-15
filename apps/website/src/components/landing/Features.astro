@@ -4,9 +4,9 @@ import { Atom, Code, Cpu, Feather, Lightning, ShieldCheck } from "@phosphor-icon
 const features = [
   {
     icon: Cpu,
-    title: "Rust-Backed Engine",
+    title: "Native Rendering Core",
     description:
-      "Layout and ANSI rendering run natively in a Rust .node addon. No JavaScript on the hot render path. No garbage collection pauses mid-frame.",
+      "Layout, frame composition, and terminal output run in a Rust engine, while application code stays in TypeScript.",
     color: "oklch(0.72 0.19 45)",
     accent: false,
   },
@@ -14,39 +14,39 @@ const features = [
     icon: Lightning,
     title: "Node.js First",
     description:
-      "Designed for Node.js ≥ 24 with stability as the first priority. Bun compatible when you need it — no runtime surprises, no polyfills.",
+      "The project targets modern Node.js first, with a native addon and an API shaped for terminal applications rather than browser assumptions.",
     color: "oklch(0.78 0.20 145)",
     accent: false,
   },
   {
     icon: Atom,
-    title: "React & SolidJS First-Class",
+    title: "Framework-Agnostic Core",
     description:
-      "Proper reconciler adapters for React 19 and SolidJS — not thin wrappers, not adapters bolted on. Framework primitives map directly to the engine.",
+      "A command buffer, runtime, and tree reconciliation layer keep the engine independent from any one component model.",
     color: "oklch(0.72 0.18 215)",
     accent: false,
   },
   {
     icon: ShieldCheck,
-    title: "Memory-Safe Rendering",
+    title: "Purposeful Native Boundaries",
     description:
-      "The Rust engine uses arena allocation with generational indices. Memory leaks in the render pipeline are impossible by construction.",
+      "Rust ownership and generational node identifiers help protect native rendering work from whole classes of stale-reference mistakes.",
     color: "oklch(0.78 0.20 145)",
     accent: true,
   },
   {
     icon: Feather,
-    title: "Minimal JS Bundle",
+    title: "Terminal Primitives",
     description:
-      "The heavy lifting lives in the native addon — entirely outside your JS bundle. The TypeScript layer is deliberately thin and tree-shakeable.",
+      "Compose layout, text, input, scrolling, selection, and events from primitives designed for interactive terminal surfaces.",
     color: "oklch(0.68 0.20 295)",
     accent: false,
   },
   {
     icon: Code,
-    title: "TypeScript Throughout",
+    title: "Testable and Observable",
     description:
-      "Complete type inference from JSX props to the native bridge. No `any`, no guessing. Autocomplete and compile-time safety everywhere.",
+      "Typed commands, testing helpers, diagnostics, and public benchmarks make the work inspectable instead of asking you to trust a headline.",
     color: "oklch(0.62 0.20 256)",
     accent: false,
   },
@@ -58,9 +58,9 @@ const features = [
 
     <div class="mx-auto mb-12 max-w-2xl text-center">
       <p class="font-mono text-xs font-medium uppercase tracking-wider text-terminal">Features</p>
-      <h2 class="text-section mt-2">Everything you need. Nothing you don't.</h2>
+      <h2 class="text-section mt-2">A focused foundation for terminal software.</h2>
       <p class="text-section-sub mt-4 text-muted-foreground">
-        Built from first principles — not as a feature list, but as a coherent set of technical decisions.
+        BetterTUI keeps application code approachable while moving terminal-specific work into a dedicated native engine.
       </p>
     </div>
 
@@ -90,7 +90,7 @@ const features = [
             {feature.accent && (
               <div class="mt-5 inline-flex items-center gap-1.5 rounded-full border border-terminal/30 bg-terminal-muted/50 px-3 py-1 font-mono text-xs text-terminal">
                 <span aria-hidden="true">✓</span>
-                Rust guarantee
+                Native safeguards
               </div>
             )}
           </div>

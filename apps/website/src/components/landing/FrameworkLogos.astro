@@ -1,75 +1,61 @@
 ---
+import { GITHUB_URL } from "@lib/constants";
 ---
 
-<section class="border-b border-border py-10">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <p
-      class="mb-8 text-center font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground"
-    >
-      Runtime & Framework Support
-    </p>
-
-    <!-- Runtime row -->
-    <div class="mb-8 flex flex-wrap items-center justify-center gap-3">
-      <div
-        class="flex items-center gap-2 rounded-full border border-terminal/40 bg-terminal-muted/60 px-3.5 py-1.5 text-sm font-medium text-terminal"
-      >
-        <img src="/icons/node.webp" alt="" width="256" height="292" class="h-4 w-auto" loading="lazy" />
-        Node.js ≥ 24
-        <span class="rounded-full bg-terminal/25 px-1.5 py-0.5 font-mono text-[10px]"
-          >Primary</span
-        >
-      </div>
-      <div
-        class="flex items-center gap-2 rounded-full border border-border bg-muted px-3.5 py-1.5 text-sm font-medium text-muted-foreground"
-      >
-        <img src="/icons/bun.webp" alt="" width="80" height="70" class="h-4 w-auto" loading="lazy" />
-        Bun
-        <span class="rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px]">Compatible</span>
-      </div>
+<section class="border-b border-border bg-background py-16 sm:py-20">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="font-mono text-xs font-medium uppercase tracking-wider text-terminal">
+        Start with a clear next step
+      </p>
+      <h2 class="text-section mt-2">Learn the surface. Check the evidence. Help steer the work.</h2>
+      <p class="text-section-sub mt-4 text-muted-foreground">
+        BetterTUI is being built in public. Whether you are evaluating it, trying it, or following its progress, the important paths are easy to find.
+      </p>
     </div>
 
-    <!-- Divider -->
-    <div class="mb-6 flex items-center gap-4">
-      <div class="h-px flex-1 bg-border/50"></div>
-      <span class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/50"
-        >First-class adapters</span
-      >
-      <div class="h-px flex-1 bg-border/50"></div>
+    <div class="mt-10 grid gap-4 md:grid-cols-3">
+      <a href="/getting-started/quick-start" class="journey-card group rounded-xl border border-border bg-card p-6">
+        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-terminal">01 · Build</p>
+        <h3 class="mt-4 text-lg font-semibold tracking-tight">Make a first terminal screen</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Follow the quick start, then move through the core concepts and component reference at your pace.
+        </p>
+        <span class="mt-5 inline-flex text-sm font-semibold text-terminal">Open the quick start <span aria-hidden="true">→</span></span>
+      </a>
+
+      <a href="/benchmark" class="journey-card group rounded-xl border border-border bg-card p-6">
+        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-terminal">02 · Verify</p>
+        <h3 class="mt-4 text-lg font-semibold tracking-tight">Inspect the benchmarks</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Review the current measurements, the scenarios behind them, and the harness used to generate the results.
+        </p>
+        <span class="mt-5 inline-flex text-sm font-semibold text-terminal">See the evidence <span aria-hidden="true">→</span></span>
+      </a>
+
+      <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" class="journey-card group rounded-xl border border-terminal/30 bg-terminal-muted/25 p-6">
+        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-terminal">03 · Support</p>
+        <h3 class="mt-4 text-lg font-semibold tracking-tight">Follow the project in public</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Read the source, track the work, and leave a star if the project is worth following for you.
+        </p>
+        <span class="mt-5 inline-flex text-sm font-semibold text-terminal">Visit the repository <span aria-hidden="true">↗</span></span>
+      </a>
     </div>
-
-    <!-- First-class frameworks -->
-    <div class="mb-4 flex flex-wrap items-center justify-center gap-4">
-      <!-- React -->
-      <div
-        class="group flex items-center gap-2.5 rounded-lg border border-terminal/30 bg-terminal-muted/40 px-4 py-2.5 text-sm font-medium transition-all hover:border-terminal/40 hover:bg-terminal-muted/50"
-        title="React — first-class"
-      >
-        <img src="/icons/react.webp" alt="" width="569" height="512" class="h-5 w-auto" loading="lazy" />
-        <span>React 19</span>
-        <span
-          class="rounded-full bg-terminal/20 px-1.5 py-0.5 font-mono text-[10px] text-terminal"
-          >first-class</span
-        >
-      </div>
-
-      <!-- SolidJS -->
-      <div
-        class="group flex items-center gap-2.5 rounded-lg border border-terminal/30 bg-terminal-muted/40 px-4 py-2.5 text-sm font-medium transition-all hover:border-terminal/40 hover:bg-terminal-muted/50"
-        title="SolidJS — first-class"
-      >
-        <img src="/icons/solidjs.webp" alt="" width="256" height="239" class="h-5 w-auto" loading="lazy" />
-        <span>SolidJS</span>
-        <span
-          class="rounded-full bg-terminal/20 px-1.5 py-0.5 font-mono text-[10px] text-terminal"
-          >first-class</span
-        >
-      </div>
-    </div>
-
-    <!-- Planned frameworks note -->
-    <p class="text-center font-mono text-[11px] text-muted-foreground/60">
-      Vue · Svelte · Preact · and more — planned for future releases
-    </p>
   </div>
 </section>
+
+<style>
+  .journey-card {
+    transition:
+      border-color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .journey-card:hover {
+    border-color: color-mix(in oklch, var(--terminal) 48%, var(--border));
+    box-shadow: 0 16px 32px -20px oklch(0 0 0 / 0.42);
+    transform: translateY(-2px);
+  }
+</style>

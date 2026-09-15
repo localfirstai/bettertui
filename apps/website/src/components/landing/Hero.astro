@@ -17,21 +17,17 @@ const op = "text-syntax-operator";
 const str = "text-syntax-string";
 const fg = "text-foreground";
 
-const codeHtml = `<span class="${kw}">import</span><span class="${fg}"> ${L} Box, Text, useInput ${R} </span><span class="${kw}">from</span><span class="${str}"> "@bettertui/react"</span><span class="${fg}">;</span>
-<span class="${kw}">import</span><span class="${fg}"> ${L} render ${R} </span><span class="${kw}">from</span><span class="${str}"> "@bettertui/core"</span><span class="${fg}">;</span>
+const codeHtml = `<span class="${kw}">import</span><span class="${fg}"> ${L} Box, Text, createCliRenderer ${R} </span><span class="${kw}">from</span><span class="${str}"> "@bettertui/core"</span><span class="${fg}">;</span>
 <span></span>
-<span class="${kw}">function</span><span class="${fg}"> </span><span class="${fn_}">App</span><span class="${fg}">() ${L}</span>
-<span class="${fg}">  </span><span class="${fn_}">useInput</span><span class="${fg}">((key) </span><span class="${op}">=&gt;</span><span class="${fg}"> ${L} </span><span class="${kw}">if</span><span class="${fg}"> (key === </span><span class="${str}">"q"</span><span class="${fg}">) process.</span><span class="${fn_}">exit</span><span class="${fg}">(</span><span class="${num}">0</span><span class="${fg}">); ${R});</span>
+<span class="${kw}">const</span><span class="${fg}"> renderer </span><span class="${op}">=</span><span class="${fg}"> </span><span class="${kw}">await</span><span class="${fg}"> </span><span class="${fn_}">createCliRenderer</span><span class="${fg}">(${L} </span><span class="${attr}">exitOnCtrlC</span><span class="${fg}">: </span><span class="${kw}">true</span><span class="${fg}"> ${R});</span>
 <span></span>
-<span class="${fg}">  </span><span class="${kw}">return</span><span class="${fg}"> (</span>
-<span class="${fg}">    </span><span class="${op}">&lt;</span><span class="${tag}">Box</span><span class="${fg}"> </span><span class="${attr}">flexDirection</span><span class="${fg}">=</span><span class="${str}">"column"</span><span class="${fg}"> </span><span class="${attr}">padding</span><span class="${fg}">=${L}</span><span class="${num}">1</span><span class="${fg}">${R}&gt;</span>
-<span class="${fg}">      </span><span class="${op}">&lt;</span><span class="${tag}">Text</span><span class="${fg}"> </span><span class="${attr}">bold</span><span class="${fg}"> </span><span class="${attr}">color</span><span class="${fg}">=</span><span class="${str}">"green"</span><span class="${fg}">&gt;● BetterTUI — Rust-powered TUI&lt;/</span><span class="${tag}">Text</span><span class="${fg}">&gt;</span>
-<span class="${fg}">      </span><span class="${op}">&lt;</span><span class="${tag}">Text</span><span class="${fg}"> </span><span class="${attr}">dimColor</span><span class="${fg}">&gt;Node-first · Memory-safe · v0.0.0-beta&lt;/</span><span class="${tag}">Text</span><span class="${fg}">&gt;</span>
-<span class="${fg}">    </span><span class="${op}">&lt;/</span><span class="${tag}">Box</span><span class="${fg}">&gt;</span>
-<span class="${fg}">  );</span>
-<span class="${fg}">${R}</span>
+<span class="${kw}">const</span><span class="${fg}"> app </span><span class="${op}">=</span><span class="${fg}"> </span><span class="${kw}">new</span><span class="${fg}"> </span><span class="${tag}">Box</span><span class="${fg}">(renderer, ${L}</span>
+<span class="${fg}">  </span><span class="${attr}">flexDirection</span><span class="${fg}">: </span><span class="${str}">"column"</span><span class="${fg}">, </span><span class="${attr}">padding</span><span class="${fg}">: </span><span class="${num}">1</span><span class="${fg}">,</span>
+<span class="${fg}">${R});</span>
 <span></span>
-<span class="${fn_}">render</span><span class="${fg}">(</span><span class="${op}">&lt;</span><span class="${tag}">App</span><span class="${fg}"> /&gt;);</span>`;
+<span class="${fg}">app.</span><span class="${fn_}">add</span><span class="${fg}">(</span><span class="${kw}">new</span><span class="${fg}"> </span><span class="${tag}">Text</span><span class="${fg}">(renderer, ${L} </span><span class="${attr}">content</span><span class="${fg}">: </span><span class="${str}">"Hello, terminal."</span><span class="${fg}"> ${R}));</span>
+<span class="${fg}">renderer.root.</span><span class="${fn_}">add</span><span class="${fg}">(app);</span>
+<span class="${fg}">renderer.</span><span class="${fn_}">start</span><span class="${fg}">();</span>`;
 ---
 
 <section class="relative min-h-screen pt-16">
@@ -66,19 +62,19 @@ const codeHtml = `<span class="${kw}">import</span><span class="${fg}"> ${L} Box
         class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-400/10 px-3 py-1 font-mono text-xs font-medium text-amber-600 dark:text-amber-400"
       >
         <span aria-hidden="true">⚠</span>
-        Early Beta · v0.0.0
+        Open source · early preview
       </div>
       <Badge variant="secondary" className="rounded-full px-3 py-1 text-xs font-medium">
         <span class="mr-1.5 text-terminal">●</span>
-        Node-first · Rust-powered
+        Node.js-first · native engine
       </Badge>
     </div>
 
     <!-- Headline -->
     <h1 class="hero-fade-up text-hero text-balance" style="animation-delay:0.08s">
-      Terminal UIs that don't
+      Build terminal UIs
       <br />
-      <span class="text-terminal hero-text-glow">fight your runtime</span>
+      <span class="text-terminal hero-text-glow">with a native Rust core.</span>
     </h1>
 
     <!-- Sub -->
@@ -86,11 +82,8 @@ const codeHtml = `<span class="${kw}">import</span><span class="${fg}"> ${L} Box
       class="hero-fade-up text-hero-sub mt-6 max-w-2xl text-balance text-muted-foreground"
       style="animation-delay:0.16s"
     >
-      BetterTUI wraps a <strong class="font-semibold text-foreground">memory-safe Rust engine</strong>{" "}
-      in a thin TypeScript API. Build terminal interfaces with{" "}
-      <strong class="font-semibold text-foreground">React or SolidJS</strong>
-      {" "}— no garbage collection pauses, no memory leaks, no bundle bloat. Designed for{" "}
-      <strong class="font-semibold text-foreground">Node.js first</strong>, Bun compatible.
+      BetterTUI is an open-source framework for <strong class="font-semibold text-foreground">Node.js terminal applications</strong>.
+      Write a typed interface in TypeScript while the engine handles <strong class="font-semibold text-foreground">layout, input, and terminal rendering</strong> natively.
     </p>
 
     <!-- CTAs -->
@@ -99,12 +92,12 @@ const codeHtml = `<span class="${kw}">import</span><span class="${fg}"> ${L} Box
       style="animation-delay:0.24s"
     >
       <a href="/getting-started/quick-start">
-        <Button size="lg">Get Started →</Button>
+        <Button size="lg">Read the quick start →</Button>
       </a>
       <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
         <Button variant="outline" size="lg">
           <GithubIcon class="h-4 w-4" />
-          Star on GitHub
+          Explore the source
         </Button>
       </a>
     </div>
@@ -155,8 +148,8 @@ const codeHtml = `<span class="${kw}">import</span><span class="${fg}"> ${L} Box
           <div class="h-3 w-3 rounded-full bg-red-400/80"></div>
           <div class="h-3 w-3 rounded-full bg-yellow-400/80"></div>
           <div class="h-3 w-3 rounded-full bg-green-400/80 terminal-dot-pulse"></div>
-          <span class="ml-2 font-mono text-xs text-muted-foreground">app.tsx</span>
-          <span class="ml-auto font-mono text-[10px] text-muted-foreground">@bettertui/react</span>
+          <span class="ml-2 font-mono text-xs text-muted-foreground">app.ts</span>
+          <span class="ml-auto font-mono text-[10px] text-muted-foreground">@bettertui/core</span>
         </div>
         <pre class="overflow-x-auto p-4 text-left"
           ><code class="font-mono text-code leading-relaxed" set:html={codeHtml} /></pre>

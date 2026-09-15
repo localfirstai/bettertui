@@ -70,14 +70,13 @@ const buttonClass =
     const check = button.querySelector('[data-icon="check"]');
     if (!copy || !check) return;
 
-    void copyText(button.dataset.copyText ?? "").then(() => {
-      copy.classList.add("hidden");
-      check.classList.remove("hidden");
+    copy.classList.add("hidden");
+    check.classList.remove("hidden");
+    void copyText(button.dataset.copyText ?? "");
 
-      window.setTimeout(() => {
-        copy.classList.remove("hidden");
-        check.classList.add("hidden");
-      }, RESET_MS);
-    });
+    window.setTimeout(() => {
+      copy.classList.remove("hidden");
+      check.classList.add("hidden");
+    }, RESET_MS);
   });
 </script>
