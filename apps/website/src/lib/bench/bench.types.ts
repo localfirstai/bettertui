@@ -27,7 +27,23 @@ export interface AppMetrics {
   terminalThroughputCps: number;
   memoryRssMb: number;
   memoryHeapMb: number;
+  memoryRssPeakMb?: number;
   continuousRenderCostMb: number;
+
+  /** Full distribution of the three timing phases (v2 harness). */
+  stats?: {
+    clean: PhaseStats;
+    dirty: PhaseStats;
+    update: PhaseStats;
+  };
+  /** Cross-run stability, present when the data was produced with --runs > 1. */
+  stability?: {
+    runs: number;
+    failedRuns: number;
+    frameCvPercent: number;
+    fpsCvPercent: number;
+    rssCvPercent: number;
+  };
   samples: {
     cleanCount: number;
     dirtyCount: number;
@@ -64,8 +80,20 @@ export interface RunManifest {
   os: string;
   arch: string;
   cpuModel: string;
+  loadavg?: number[];
   terminal: { width: number; height: number };
+  runsPlanned?: number;
   frameworks: FrameworkMeta[];
+}
+
+/** Distribution shape of one timing phase. */
+export interface PhaseStats {
+  samples: number;
+  meanMs: number;
+  medianMs: number;
+  p95Ms: number;
+  stddevMs: number;
+  cvPercent: number;
 }
 
 export interface AppComparison {
