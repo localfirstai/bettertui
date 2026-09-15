@@ -334,8 +334,8 @@ importers:
         version: 19.2.7
     devDependencies:
       '@microsoft/tui-test':
-        specifier: 0.1.0-beta.3
-        version: 0.1.0-beta.3
+        specifier: 0.1.0-beta.4
+        version: 0.1.0-beta.4
       '@types/node':
         specifier: 'catalog:'
         version: 26.1.1
@@ -365,8 +365,8 @@ importers:
         version: 4.0.4
     devDependencies:
       '@microsoft/tui-test':
-        specifier: 0.1.0-beta.3
-        version: 0.1.0-beta.3
+        specifier: 0.1.0-beta.4
+        version: 0.1.0-beta.4
       '@types/node':
         specifier: 'catalog:'
         version: 26.1.1
@@ -1729,54 +1729,54 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@microsoft/tui-test-darwin-arm64@0.1.0-beta.3':
-    resolution: {integrity: sha512-aDjYC64bs6XtDCt9N/DjHW4/ZUxTusj/3fwiluahKCg7xRA74G2wxcUMSOvq2fQMK1cQh44AO5z32ZWbdGsZfA==}
+  '@microsoft/tui-test-darwin-arm64@0.1.0-beta.4':
+    resolution: {integrity: sha512-Jj9+1ZfpPj3jJMkibjHCjdjsXuiQOrRkEcDtMjZg4uYRfYwvn1W9z6GVMsKF+Ytb5a2alNs3biYVDJtcnDnOig==}
     engines: {node: '>=20'}
     cpu: [arm64]
     os: [darwin]
 
-  '@microsoft/tui-test-darwin-x64@0.1.0-beta.3':
-    resolution: {integrity: sha512-ChAiDjtC5MuPbGD8UJJJYBVGZwioRC3yXeFx6slJFykQ70YNgwe0d9NPDy0SjICOaoFYAclSYZBnWjfsxH8vIA==}
+  '@microsoft/tui-test-darwin-x64@0.1.0-beta.4':
+    resolution: {integrity: sha512-GdpFLTooq1OcvD9PSDBJSUq+Pi61nHUXh4scHz5fdg7hnuhADeda87CmMoZOfYEtlPZzQLHyNy1jL7BRZRfK6A==}
     engines: {node: '>=20'}
     cpu: [x64]
     os: [darwin]
 
-  '@microsoft/tui-test-linux-arm64-gnu@0.1.0-beta.3':
-    resolution: {integrity: sha512-ThrTLCjiojP24CFCUIpfZOF0SUvjCIuF6HGFHBUofWAzwv8Q7YGrRaUvF+yFpJdtkrGe8aSIcA+IaUeYKIWBag==}
+  '@microsoft/tui-test-linux-arm64-gnu@0.1.0-beta.4':
+    resolution: {integrity: sha512-CCunCf49SZeYBmjMZyvBgX1rCu0Igpbfdyhry8YEKybYUZqERJHmFdbhnSTGvAWjFT1Uh9phyN0ttQJlkVcXmA==}
     engines: {node: '>=20'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@microsoft/tui-test-linux-arm64-musl@0.1.0-beta.3':
-    resolution: {integrity: sha512-Cr+ARnQYXygJi5qPOcDDCMHIqjGJK65XzE6uKZpWwjrUsgJX282LBXWzxe6U5E7aDRIplhz1XyVzV1VCx50Ylg==}
+  '@microsoft/tui-test-linux-arm64-musl@0.1.0-beta.4':
+    resolution: {integrity: sha512-c/1xvFQk3SKQ0CGP79LW1OwOu2Qw68NftZt1ImEjNNXASphdi52JXPdit5vOeNW7Uo1+Rg5oFcwA+HNidZFCIA==}
     engines: {node: '>=20'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@microsoft/tui-test-linux-x64-gnu@0.1.0-beta.3':
-    resolution: {integrity: sha512-4xbJQI7wAwYzp3YSh+gfnZ9B2b5ldazcEf9Wbm/anSsJ5lvXNWLnFvMLwF7kgq+RwwPUGQoR3ZPlZBrTk6+WgA==}
+  '@microsoft/tui-test-linux-x64-gnu@0.1.0-beta.4':
+    resolution: {integrity: sha512-20lnsuv5qbreph355Usg47Ci94Qf2iVlESi4NILris7Vdb9KndrvOkhS0JSXsThFrxNitFYc40ZI6JxdxAoGoQ==}
     engines: {node: '>=20'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@microsoft/tui-test-linux-x64-musl@0.1.0-beta.3':
-    resolution: {integrity: sha512-krVn4AZbBr7/pzgJj8Ce+UGueNZqMAdlY1yb+Eyv6tH5MFmClHCcG0LnRpjPWBV7w1xbAPEMg8pkwBVf6xH5eQ==}
+  '@microsoft/tui-test-linux-x64-musl@0.1.0-beta.4':
+    resolution: {integrity: sha512-hXYZOfoFQkiIl2cUHM9+db79mV30jzEXLqkgDArpg049+ol3Zy/ljtu11xQfNWKXQotpX2UVYjbyfPZp3mGPBQ==}
     engines: {node: '>=20'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@microsoft/tui-test-win32-x64-msvc@0.1.0-beta.3':
-    resolution: {integrity: sha512-pkGMR/T4wy1s2dPAVqhWx6m+QsBMFoQCSfLiwQ/5l03jVt3zf3iPiKlsz+ZEODk0eilgCVJYZvgEhZG23peRrg==}
+  '@microsoft/tui-test-win32-x64-msvc@0.1.0-beta.4':
+    resolution: {integrity: sha512-uw+wTi/quM/eJ9bn7Mk3faH/ILag1o8+nPkb6SXVtfSNu+eSj4+ek+E2HbwVLG1K0xCwagwjb5B6WpPeux7CXQ==}
     engines: {node: '>=20'}
     cpu: [x64]
     os: [win32]
 
-  '@microsoft/tui-test@0.1.0-beta.3':
-    resolution: {integrity: sha512-/u8ibGEI2eGdCsXgWEkwMUo8tiHlJca3B4WZXePZ6HS25zevcEGWDc1GCfZjzQiLBjE9v7j37WvRIy6KC6MR1Q==}
+  '@microsoft/tui-test@0.1.0-beta.4':
+    resolution: {integrity: sha512-8yjoa35Z2E0laMlD1WCxOM7J78sP2AtavMxoNSCLosPzRILPsMS5Yziv0Kh0AhI5LWP7R01Y9HlGBiF+hVdBCQ==}
     engines: {node: '>=20'}
 
   '@napi-rs/cli@3.9.1':
@@ -6393,36 +6393,36 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@microsoft/tui-test-darwin-arm64@0.1.0-beta.3':
+  '@microsoft/tui-test-darwin-arm64@0.1.0-beta.4':
     optional: true
 
-  '@microsoft/tui-test-darwin-x64@0.1.0-beta.3':
+  '@microsoft/tui-test-darwin-x64@0.1.0-beta.4':
     optional: true
 
-  '@microsoft/tui-test-linux-arm64-gnu@0.1.0-beta.3':
+  '@microsoft/tui-test-linux-arm64-gnu@0.1.0-beta.4':
     optional: true
 
-  '@microsoft/tui-test-linux-arm64-musl@0.1.0-beta.3':
+  '@microsoft/tui-test-linux-arm64-musl@0.1.0-beta.4':
     optional: true
 
-  '@microsoft/tui-test-linux-x64-gnu@0.1.0-beta.3':
+  '@microsoft/tui-test-linux-x64-gnu@0.1.0-beta.4':
     optional: true
 
-  '@microsoft/tui-test-linux-x64-musl@0.1.0-beta.3':
+  '@microsoft/tui-test-linux-x64-musl@0.1.0-beta.4':
     optional: true
 
-  '@microsoft/tui-test-win32-x64-msvc@0.1.0-beta.3':
+  '@microsoft/tui-test-win32-x64-msvc@0.1.0-beta.4':
     optional: true
 
-  '@microsoft/tui-test@0.1.0-beta.3':
+  '@microsoft/tui-test@0.1.0-beta.4':
     optionalDependencies:
-      '@microsoft/tui-test-darwin-arm64': 0.1.0-beta.3
-      '@microsoft/tui-test-darwin-x64': 0.1.0-beta.3
-      '@microsoft/tui-test-linux-arm64-gnu': 0.1.0-beta.3
-      '@microsoft/tui-test-linux-arm64-musl': 0.1.0-beta.3
-      '@microsoft/tui-test-linux-x64-gnu': 0.1.0-beta.3
-      '@microsoft/tui-test-linux-x64-musl': 0.1.0-beta.3
-      '@microsoft/tui-test-win32-x64-msvc': 0.1.0-beta.3
+      '@microsoft/tui-test-darwin-arm64': 0.1.0-beta.4
+      '@microsoft/tui-test-darwin-x64': 0.1.0-beta.4
+      '@microsoft/tui-test-linux-arm64-gnu': 0.1.0-beta.4
+      '@microsoft/tui-test-linux-arm64-musl': 0.1.0-beta.4
+      '@microsoft/tui-test-linux-x64-gnu': 0.1.0-beta.4
+      '@microsoft/tui-test-linux-x64-musl': 0.1.0-beta.4
+      '@microsoft/tui-test-win32-x64-msvc': 0.1.0-beta.4
 
   '@napi-rs/cli@3.9.1(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(@types/node@26.1.1)(emnapi@1.11.2)(supports-color@10.2.2)':
     dependencies:

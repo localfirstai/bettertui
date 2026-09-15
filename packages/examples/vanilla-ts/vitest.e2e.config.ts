@@ -11,6 +11,7 @@ export default defineConfig({
     name: "examples-e2e",
     environment: "node",
     include: ["e2e/**/*.e2e.ts"],
+    globalSetup: ["e2e/pruneArtifacts.ts"],
     testTimeout: 120_000,
     hookTimeout: 60_000,
     fileParallelism: false,

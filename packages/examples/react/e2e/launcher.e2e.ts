@@ -10,6 +10,7 @@ describe("react launcher — menu flow", () => {
   it("boots the menu with the filter focused", async () => {
     await withTerminal({}, async (terminal) => {
       await bootLauncher(terminal);
+      await terminal.expectTitle("BetterTUI Examples");
       await terminal.press("Escape");
       await quitLauncher(terminal);
     });

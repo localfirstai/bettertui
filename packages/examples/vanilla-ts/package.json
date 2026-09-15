@@ -33,7 +33,7 @@
     "fft.js": "^4.0.4"
   },
   "devDependencies": {
-    "@microsoft/tui-test": "0.1.0-beta.3",
+    "@microsoft/tui-test": "0.1.0-beta.4",
     "@types/node": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",

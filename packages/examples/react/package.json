@@ -34,7 +34,7 @@
     "react": "catalog:"
   },
   "devDependencies": {
-    "@microsoft/tui-test": "0.1.0-beta.3",
+    "@microsoft/tui-test": "0.1.0-beta.4",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "tsx": "^4.23.1",
