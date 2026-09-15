@@ -1,9 +1,9 @@
 ---
-title: "How we benchmark BetterTUI — v2 harness, and where we improve next"
-description: "The benchmark harness behind our /benchmark page just got a statistical overhaul: medians instead of means, repeated fresh-process runs with cross-run stability, noise-aware verdicts, history archives and a regression diff. Here is what changed, what the data already tells us, and what we want to measure next."
+title: "How we benchmark terminal UI performance"
+description: "A transparent look at the BetterTUI benchmark harness: what it measures, how it reduces noise, what current results reveal, and how to run it locally."
 pubDate: 2026-09-15
 author: "BetterTUI Team"
-tags: ["benchmarks", "engineering", "methodology"]
+tags: ["benchmarking", "terminal UI", "performance", "engineering"]
 ---
 
 Our `/benchmark` page is not marketing copy — it is generated from a harness
@@ -12,6 +12,31 @@ that installs both frameworks from the public npm registry and measures the
 same ten workloads on the same machine, in the same headless terminal. Every
 number on that page comes out of `comparison.json`. That makes the harness
 itself worth engineering, and it just got its biggest upgrade so far.
+
+> **What this note covers**
+>
+> - The checks that keep benchmark results comparable and reproducible.
+> - What the current data reveals about strengths, bottlenecks, and uncertainty.
+> - The exact commands for running a fast local smoke test or a full release run.
+
+## What the suite measures
+
+The suite keeps each workload and terminal size fixed, then records how the
+render loop, memory footprint, startup path, and event handling behave. The
+[interactive benchmark page](/benchmark/) turns those raw measurements into a
+workload-by-workload comparison, with plain-language descriptions of what each
+metric means.
+
+| Signal | Question it answers |
+| --- | --- |
+| Frame time and FPS | How quickly can the UI update while work is happening? |
+| Input and scroll latency | How responsive is an interactive terminal surface? |
+| RSS and heap | How much memory does the process retain under load? |
+| Startup and import time | How quickly can an application be ready to render? |
+
+The goal is not a single headline score. It is a useful map: select a workload
+that resembles your application, inspect the metric definition, and decide
+whether the trade-off matters for your users.
 
 ## What changed in the harness (v2)
 
@@ -110,6 +135,9 @@ we plan to remove:
 
 ## Try it
 
+Start with the quick run while you are changing code, then use the full run
+when you need numbers suitable for publication or a regression comparison.
+
 ```bash
 pnpm --filter @bettertui/benchmark-comparison install
 pnpm --filter @bettertui/benchmark-comparison bench:quick   # smoke run
@@ -120,4 +148,6 @@ pnpm --filter @bettertui/benchmark-comparison bench:diff    # trend vs previous 
 
 Published numbers on the `/benchmark` page will be refreshed from a full v2
 run; expect small absolute shifts (means → medians) and honest *Even* labels
-where gaps live inside the noise.
+where gaps live inside the noise. Visit the [live benchmark comparison](/benchmark/)
+to explore the latest results and see which workloads support input or scroll
+latency measurements.

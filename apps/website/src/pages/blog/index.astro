@@ -2,7 +2,9 @@
 import { getCollection } from "astro:content";
 import Footer from "../../components/Footer.astro";
 import Navbar from "../../components/Navbar.astro";
+import StructuredData from "../../components/seo/StructuredData.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { OG_DEFAULT_IMAGE, SITE_NAME, SITE_URL } from "../../lib/constants";
 
 const posts = (await getCollection("blog")).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -10,58 +12,192 @@ const posts = (await getCollection("blog")).sort(
 
 const formatDate = (date) =>
   date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+const readingTime = (body: string) => {
+  const words = body.trim().split(/\s+/).filter(Boolean).length;
+  return `${Math.max(1, Math.ceil(words / 220))} min read`;
+};
+
+const blogUrl = new URL("/blog/", SITE_URL).href;
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": blogUrl,
+    name: `${SITE_NAME} Blog`,
+    description:
+      "Benchmark findings, implementation notes, and practical guides for terminal UI development.",
+    url: blogUrl,
+    inLanguage: "en-US",
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    blogPost: posts.slice(0, 10).map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.data.title,
+      description: post.data.description,
+      url: new URL(`/blog/${post.id}/`, SITE_URL).href,
+      datePublished: post.data.pubDate.toISOString(),
+      dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+      image: new URL(post.data.image ?? OG_DEFAULT_IMAGE, SITE_URL).href,
+    })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Blog", item: blogUrl },
+    ],
+  },
+];
 ---
 
 <BaseLayout
-  title="BetterTUI Blog — Terminal UI Guides & Release Notes"
-  description="Updates, guides, and deep dives on building terminal interfaces with BetterTUI — the Rust-backed terminal UI framework for Node.js."
+  title="BetterTUI Blog — Terminal UI Engineering Notes"
+  description="Benchmark findings, implementation notes, and practical guides for building responsive terminal interfaces with BetterTUI."
 >
+  <StructuredData slot="head" data={schema} />
   <Navbar />
-  <main class="container py-24">
-    <div class="mx-auto max-w-2xl">
-      <header class="mb-12">
-        <h1 class="mb-4 text-4xl font-bold tracking-tight">BetterTUI Blog</h1>
-        <p class="text-lg text-muted-foreground">
-          Updates, guides, and deep dives on building terminal interfaces with BetterTUI.
-        </p>
-      </header>
-
-      {
-        posts.length === 0 && (
-          <p class="rounded-xl border border-border bg-surface p-6 text-muted-foreground">
-            No posts yet — the first one is in the works. Follow the{" "}
-            <a href="/rss.xml" class="underline underline-offset-2 hover:text-foreground">
-              RSS feed
-            </a>{" "}
-            to catch it.
+  <main>
+    <section class="relative overflow-hidden border-b border-border bg-card">
+      <div aria-hidden="true" class="dot-grid absolute inset-0 opacity-70"></div>
+      <div class="container relative mx-auto px-4 pb-16 pt-28 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+        <div class="mx-auto max-w-5xl">
+          <p class="mb-5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-terminal">
+            Engineering notes
           </p>
-        )
-      }
+          <h1 class="max-w-2xl text-hero text-balance">BetterTUI Blog</h1>
+          <p class="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
+            Benchmark findings, implementation notes, and practical guides from the work of building
+            a faster terminal UI toolkit.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-3 text-sm">
+            <a
+              href={posts.length > 0 ? `#${posts[0].id}` : "/rss.xml"}
+              class="rounded-lg bg-terminal px-4 py-2.5 font-medium text-terminal-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terminal"
+            >
+              Read the latest note
+            </a>
+            <a
+              href="/rss.xml"
+              class="rounded-lg border border-border bg-background px-4 py-2.5 font-medium text-foreground transition-colors hover:border-terminal/50 hover:text-terminal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terminal"
+            >
+              Follow via RSS
+            </a>
+          </div>
+          <p class="mt-8 font-mono text-xs tracking-wide text-muted-foreground">
+            {posts.length} {posts.length === 1 ? "published note" : "published notes"} · Static HTML · RSS
+            available
+          </p>
+        </div>
+      </div>
+    </section>
 
-      <div class="space-y-8">
+    <section class="container mx-auto px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+      <div class="mx-auto max-w-5xl">
         {
-          posts.map((post) => (
-            <article class="rounded-xl border border-border bg-surface p-6 transition-all hover:border-primary/50">
-              <time
-                class="text-sm text-text-subtle"
-                datetime={post.data.pubDate.toISOString()}
+          posts.length === 0 ? (
+            <div class="rounded-2xl border border-border bg-card p-8 sm:p-10">
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-terminal">
+                Coming soon
+              </p>
+              <h2 class="mt-3 text-2xl font-semibold tracking-tight">The first note is in the works.</h2>
+              <p class="mt-3 max-w-xl leading-7 text-muted-foreground">
+                Follow the RSS feed to receive the first benchmark report and future engineering notes.
+              </p>
+              <a
+                href="/rss.xml"
+                class="mt-6 inline-flex font-medium text-terminal underline decoration-terminal/40 underline-offset-4 transition-colors hover:text-foreground"
               >
-                {formatDate(post.data.pubDate)}
-              </time>
-              <h2 class="mb-2 mt-2 text-xl font-semibold">
-                <a
-                  href={`/blog/${post.id}/`}
-                  class="transition-colors hover:text-terminal"
-                >
-                  {post.data.title}
+                Subscribe to the RSS feed
+              </a>
+            </div>
+          ) : (
+            <>
+              <div class="mb-6 flex items-center justify-between gap-4 sm:mb-8">
+                <div>
+                  <p class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-terminal">
+                    Latest
+                  </p>
+                  <h2 class="mt-2 text-2xl font-semibold tracking-tight">Start with the newest research.</h2>
+                </div>
+                <span class="hidden font-mono text-xs text-muted-foreground sm:block">{readingTime(posts[0].body)}</span>
+              </div>
+
+              <article id={posts[0].id} class="card-hover relative overflow-hidden rounded-2xl border border-border bg-card">
+                <div aria-hidden="true" class="absolute inset-y-0 left-0 w-1 bg-terminal"></div>
+                <a href={`/blog/${posts[0].id}/`} class="group block p-7 sm:p-9">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                    <time datetime={posts[0].data.pubDate.toISOString()}>
+                      {formatDate(posts[0].data.pubDate)}
+                    </time>
+                    <span aria-hidden="true">·</span>
+                    <span>{readingTime(posts[0].body)}</span>
+                  </div>
+                  <h3 class="mt-5 max-w-3xl text-2xl font-semibold tracking-tight transition-colors group-hover:text-terminal sm:text-3xl">
+                    {posts[0].data.title}
+                  </h3>
+                  <p class="mt-4 max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg">
+                    {posts[0].data.description}
+                  </p>
+                  <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+                    <ul class="flex flex-wrap gap-2" aria-label="Topics">
+                      {posts[0].data.tags.map((tag) => (
+                        <li class="rounded-full border border-border bg-background px-2.5 py-1 font-mono text-[0.7rem] text-muted-foreground">
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                    <span class="font-medium text-terminal transition-transform group-hover:translate-x-1">
+                      Read note <span aria-hidden="true">→</span>
+                    </span>
+                  </div>
                 </a>
-              </h2>
-              <p class="text-text-muted">{post.data.description}</p>
-            </article>
-          ))
+              </article>
+
+              {
+                posts.length > 1 && (
+                  <section id="all-posts" class="mt-14 sm:mt-16">
+                    <div class="mb-6 flex items-center justify-between gap-4">
+                      <div>
+                        <p class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-terminal">
+                          Archive
+                        </p>
+                        <h2 class="mt-2 text-2xl font-semibold tracking-tight">All notes</h2>
+                      </div>
+                      <span class="font-mono text-xs text-muted-foreground">{posts.length - 1} more</span>
+                    </div>
+                    <div class="grid gap-4">
+                      {posts.slice(1).map((post) => (
+                        <article class="card-hover rounded-xl border border-border bg-card">
+                          <a href={`/blog/${post.id}/`} class="group block p-6">
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-muted-foreground">
+                              <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                              <span aria-hidden="true">·</span>
+                              <span>{readingTime(post.body)}</span>
+                            </div>
+                            <h3 class="mt-3 text-xl font-semibold tracking-tight transition-colors group-hover:text-terminal">
+                              {post.data.title}
+                            </h3>
+                            <p class="mt-2 leading-7 text-muted-foreground">{post.data.description}</p>
+                            <span class="mt-4 inline-flex font-medium text-terminal">
+                              Read note <span aria-hidden="true">→</span>
+                            </span>
+                          </a>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )
+              }
+            </>
+          )
         }
       </div>
-    </div>
+    </section>
   </main>
   <Footer />
 </BaseLayout>

@@ -16,6 +16,9 @@ interface Props {
   noindex?: boolean;
   publishedTime?: string;
   modifiedTime?: string;
+  author?: string;
+  articleSection?: string;
+  articleTags?: string[];
 }
 
 const {
@@ -28,6 +31,9 @@ const {
   noindex,
   publishedTime,
   modifiedTime,
+  author,
+  articleSection,
+  articleTags,
 } = Astro.props;
 
 const rssUrl = new URL("rss.xml", Astro.site).href;
@@ -49,6 +55,9 @@ const rssUrl = new URL("rss.xml", Astro.site).href;
       noindex={noindex}
       publishedTime={publishedTime}
       modifiedTime={modifiedTime}
+      author={author}
+      articleSection={articleSection}
+      articleTags={articleTags}
     />
 
     <meta name="generator" content={Astro.generator} />

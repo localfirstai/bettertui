@@ -318,26 +318,45 @@ export function SideBySide() {
         <div className="mb-6 rounded-xl border border-border bg-card p-4 shadow-sm dark:border-white/10">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0 flex-1">
-              <label
-                htmlFor="app-select"
-                className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground"
-              >
-                Benchmark app
-              </label>
-              <select
-                id="app-select"
-                value={selectedApp}
-                onChange={(event) => setSelectedApp(event.target.value)}
-                className="w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-sm shadow-sm focus:border-terminal focus:outline-none focus:ring-2 focus:ring-terminal/20"
-              >
-                {appOptions.map((app) => (
-                  <option key={app.id} value={app.id}>
-                    {app.label}
-                  </option>
-                ))}
-              </select>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="app-select"
+                  className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                >
+                  Choose a benchmark app
+                </label>
+                <span className="rounded-full border border-terminal/25 bg-terminal-muted/60 px-2 py-0.5 font-mono text-[0.65rem] font-semibold text-terminal">
+                  Click to change
+                </span>
+              </div>
+              <div className="relative">
+                <select
+                  id="app-select"
+                  value={selectedApp}
+                  onChange={(event) => setSelectedApp(event.target.value)}
+                  aria-describedby="app-select-hint"
+                  className="w-full cursor-pointer appearance-none rounded-lg border border-terminal/40 bg-terminal-muted/35 px-4 py-3 pr-12 font-mono text-base font-semibold text-foreground shadow-sm ring-1 ring-terminal/15 transition-colors hover:border-terminal/70 hover:bg-terminal-muted/55 focus:border-terminal focus:outline-none focus:ring-2 focus:ring-terminal/30"
+                >
+                  {appOptions.map((app) => (
+                    <option key={app.id} value={app.id}>
+                      {app.label}
+                    </option>
+                  ))}
+                </select>
+                <span
+                  className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-terminal"
+                  aria-hidden="true"
+                >
+                  <span className="text-xl leading-none">⌄</span>
+                </span>
+              </div>
+              <p id="app-select-hint" className="mt-2 text-sm text-muted-foreground">
+                {config.availability === "all"
+                  ? "Click the menu to compare another benchmark workload."
+                  : `Choose from the apps compatible with ${config.label}.`}
+              </p>
             </div>
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="w-fit rounded-full border border-border bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground">
               {appOptions.length} {config.availability === "all" ? "benchmark" : "compatible"}{" "}
               {appOptions.length === 1 ? "app" : "apps"}
             </span>

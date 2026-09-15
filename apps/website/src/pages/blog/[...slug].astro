@@ -15,12 +15,16 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 
 const canonical = `/blog/${post.id}/`;
 const url = new URL(canonical, SITE_URL).href;
+const blogUrl = new URL("/blog/", SITE_URL).href;
 const image = post.data.image ?? OG_DEFAULT_IMAGE;
 const modified = post.data.updatedDate ?? post.data.pubDate;
+const wordCount = post.body.trim().split(/\s+/).filter(Boolean).length;
+const readingTime = `${Math.max(1, Math.ceil(wordCount / 220))} min read`;
+const tableOfContents = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 
 const formatDate = (date) =>
   date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -30,12 +34,17 @@ const schema = {
   "@type": "BlogPosting",
   headline: post.data.title,
   description: post.data.description,
-  mainEntityOfPage: url,
+  mainEntityOfPage: { "@id": url },
   image: new URL(image, SITE_URL).href,
   datePublished: post.data.pubDate.toISOString(),
   dateModified: modified.toISOString(),
+  inLanguage: "en-US",
+  wordCount,
+  keywords: post.data.tags.join(", "),
+  articleSection: "Engineering",
+  isPartOf: { "@id": blogUrl },
   author: {
-    "@type": "Person",
+    "@type": "Organization",
     name: post.data.author,
   },
   publisher: {
@@ -45,6 +54,15 @@ const schema = {
     logo: new URL("/brand-logo.png", SITE_URL).href,
   },
 };
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+    { "@type": "ListItem", position: 2, name: "Blog", item: blogUrl },
+    { "@type": "ListItem", position: 3, name: post.data.title, item: url },
+  ],
+};
 ---
 
 <BaseLayout
@@ -52,39 +70,123 @@ const schema = {
   description={post.data.description}
   canonical={canonical}
   image={image}
+  imageAlt={post.data.title}
   type="article"
   publishedTime={post.data.pubDate.toISOString()}
   modifiedTime={modified.toISOString()}
+  author={post.data.author}
+  articleSection="Engineering"
+  articleTags={post.data.tags}
 >
-  <StructuredData slot="head" data={schema} />
+  <StructuredData slot="head" data={[schema, breadcrumbSchema]} />
   <Navbar />
-  <main class="pt-16">
-    <article class="container py-24">
-      <div class="mx-auto max-w-2xl">
-        <header class="mb-10 border-b border-border pb-8">
-          <p class="mb-3 font-mono text-xs font-medium uppercase tracking-wider text-terminal">
-            Blog
-          </p>
-          <h1 class="mb-4 text-4xl font-bold tracking-tight text-balance">{post.data.title}</h1>
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-            <span>{post.data.author}</span>
-            <span aria-hidden="true">·</span>
-            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-            {
-              post.data.updatedDate && (
-                <span>
-                  Updated <time datetime={post.data.updatedDate.toISOString()}>
-                    {formatDate(post.data.updatedDate)}
-                  </time>
-                </span>
-              )
-            }
-          </div>
-        </header>
+  <main class="pt-20 sm:pt-12">
+    <article class="container mx-auto px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
+      <div class="mx-auto grid max-w-5xl items-start gap-10 lg:grid-cols-[minmax(0,46rem)_13rem] lg:gap-14 xl:gap-20">
+        <div class="min-w-0">
+          <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-sm text-muted-foreground">
+            <a href="/" class="transition-colors hover:text-foreground">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="/blog/" class="transition-colors hover:text-foreground">Blog</a>
+            <span aria-hidden="true">/</span>
+            <span class="truncate text-foreground" aria-current="page">{post.data.title}</span>
+          </nav>
 
-        <div class="post-content">
-          <Content />
+          <header class="relative overflow-hidden rounded-2xl border border-border bg-card p-7 sm:p-10">
+            <div aria-hidden="true" class="dot-grid absolute inset-0 opacity-60"></div>
+            <div class="relative">
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-terminal">
+                Engineering note
+              </p>
+              <h1 class="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
+                {post.data.title}
+              </h1>
+              <p class="mt-5 max-w-3xl text-lg leading-8 text-muted-foreground sm:text-xl">
+                {post.data.description}
+              </p>
+              <div class="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
+                <span class="font-medium text-foreground">{post.data.author}</span>
+                <span aria-hidden="true">·</span>
+                <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                <span aria-hidden="true">·</span>
+                <span>{readingTime}</span>
+                {
+                  post.data.updatedDate && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        Updated <time datetime={post.data.updatedDate.toISOString()}>{formatDate(post.data.updatedDate)}</time>
+                      </span>
+                    </>
+                  )
+                }
+              </div>
+              {
+                post.data.tags.length > 0 && (
+                  <ul class="mt-6 flex flex-wrap gap-2" aria-label="Topics">
+                    {post.data.tags.map((tag) => (
+                      <li class="rounded-full border border-border bg-background/80 px-2.5 py-1 font-mono text-[0.7rem] text-muted-foreground">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                )
+              }
+            </div>
+          </header>
+
+          {
+            tableOfContents.length > 0 && (
+              <details class="mt-6 rounded-xl border border-border bg-card p-5 lg:hidden">
+                <summary class="cursor-pointer font-medium text-foreground">On this page</summary>
+                <ol class="mt-4 space-y-2 border-l border-border pl-4 text-sm">
+                  {tableOfContents.map((heading) => (
+                    <li class:list={[heading.depth === 3 && "pl-3"]}>
+                      <a href={`#${heading.slug}`} class="text-muted-foreground transition-colors hover:text-terminal">
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )
+          }
+
+          <div class="post-content mt-10 sm:mt-12">
+            <Content />
+          </div>
+
+          <footer class="mt-12 rounded-2xl border border-terminal/30 bg-terminal-muted p-6 sm:p-8">
+            <p class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-terminal">Continue exploring</p>
+            <h2 class="mt-3 text-2xl font-semibold tracking-tight">See the latest benchmark results.</h2>
+            <p class="mt-3 max-w-2xl leading-7 text-muted-foreground">
+              Compare workloads, inspect what each metric measures, and reproduce the data locally from the benchmark page.
+            </p>
+            <a
+              href="/benchmark/"
+              class="mt-6 inline-flex rounded-lg bg-terminal px-4 py-2.5 font-medium text-terminal-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terminal"
+            >
+              Explore benchmarks <span class="ml-2" aria-hidden="true">→</span>
+            </a>
+          </footer>
         </div>
+
+        {
+          tableOfContents.length > 0 && (
+            <aside class="sticky top-24 hidden border-l border-border pl-6 lg:block" aria-label="Table of contents">
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-terminal">On this page</p>
+              <ol class="mt-4 space-y-3 text-sm">
+                {tableOfContents.map((heading) => (
+                  <li class:list={[heading.depth === 3 && "pl-3"]}>
+                    <a href={`#${heading.slug}`} class="leading-6 text-muted-foreground transition-colors hover:text-terminal">
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </aside>
+          )
+        }
       </div>
     </article>
   </main>
@@ -93,6 +195,7 @@ const schema = {
 
 <style>
   .post-content :global(h2) {
+    scroll-margin-top: 6rem;
     margin-top: 2.5rem;
     margin-bottom: 1rem;
     font-size: 1.5rem;
@@ -100,6 +203,7 @@ const schema = {
     letter-spacing: -0.01em;
   }
   .post-content :global(h3) {
+    scroll-margin-top: 6rem;
     margin-top: 2rem;
     margin-bottom: 0.75rem;
     font-size: 1.25rem;
@@ -131,6 +235,9 @@ const schema = {
     text-decoration: underline;
   }
   .post-content :global(code) {
+    border-radius: 0.25rem;
+    background: var(--muted);
+    padding: 0.125rem 0.3rem;
     font-family: "JetBrains Mono", ui-monospace, monospace;
     font-size: 0.875em;
   }
@@ -138,10 +245,18 @@ const schema = {
     margin-bottom: 1.5rem;
     overflow-x: auto;
     border-radius: 0.75rem;
-    border: 1px solid var(--border);
-    padding: 1rem;
+    border: 1px solid var(--code-border);
+    background: var(--code-bg);
+    color: oklch(0.94 0.008 250);
+    padding: 1.25rem;
     font-size: 0.875rem;
     line-height: 1.6;
+  }
+  .post-content :global(pre code) {
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    color: inherit;
   }
   .post-content :global(blockquote) {
     margin-bottom: 1.25rem;
@@ -152,5 +267,28 @@ const schema = {
   .post-content :global(img) {
     margin-bottom: 1.5rem;
     border-radius: 0.75rem;
+  }
+  .post-content :global(table) {
+    margin-bottom: 1.5rem;
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+  }
+  .post-content :global(th),
+  .post-content :global(td) {
+    min-width: 9rem;
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+    text-align: left;
+  }
+  .post-content :global(th) {
+    background: var(--muted);
+    font-weight: 600;
+  }
+  .post-content :global(tr:last-child td) {
+    border-bottom: 0;
   }
 </style>

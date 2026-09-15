@@ -14,6 +14,9 @@ interface Props {
   noindex?: boolean;
   publishedTime?: string;
   modifiedTime?: string;
+  author?: string;
+  articleSection?: string;
+  articleTags?: string[];
 }
 
 const {
@@ -26,6 +29,9 @@ const {
   noindex = false,
   publishedTime,
   modifiedTime,
+  author,
+  articleSection,
+  articleTags = [],
 } = Astro.props;
 
 if (!Astro.site) {
@@ -56,6 +62,7 @@ const robots = noindex
 <title>{displayTitle}</title>
 <meta name="description" content={description} />
 <meta name="robots" content={robots} />
+{author && <meta name="author" content={author} />}
 <link rel="canonical" href={canonicalUrl.href} />
 <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -86,4 +93,13 @@ const robots = noindex
   type === "article" && modifiedTime && (
     <meta property="article:modified_time" content={modifiedTime} />
   )
+}
+{
+  type === "article" && articleSection && (
+    <meta property="article:section" content={articleSection} />
+  )
+}
+{
+  type === "article" &&
+    articleTags.map((tag) => <meta property="article:tag" content={tag} />)
 }
