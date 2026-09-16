@@ -1,0 +1,31 @@
+[package]
+name = "bettertui-examples"
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/localfirstai/bettertui"
+description = "BetterTUI core-engine Rust examples and standalone executables"
+homepage = "https://bettertui.dev"
+publish = false
+
+[lib]
+name = "bettertui_examples"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bettertui-examples"
+path = "src/main.rs"
+
+[dependencies]
+
+bettertui_engine = { path = "../../core/crates/engine" }
+
+crossterm = "0.28"
+
+bitflags = "2"
+
+[dev-dependencies]
+vt100 = "0.16"
+portable-pty = "0.8"
+libc = "0.2"

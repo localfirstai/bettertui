@@ -100,6 +100,33 @@ jobs:
             packages/examples/react/logs/e2e
           if-no-files-found: ignore
 
+  rust-examples:
+    name: Rust examples (unit + PTY e2e)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            packages/core
+            packages/examples/rust
+      - name: Rust formatting
+        run: cargo fmt --all --check --manifest-path packages/examples/rust/Cargo.toml
+      - name: Clippy
+        run: cargo clippy --all-targets --manifest-path packages/examples/rust/Cargo.toml -- -D warnings
+      - name: Unit + e2e tests (release binaries)
+        run: cargo test --release --manifest-path packages/examples/rust/Cargo.toml
+      - name: Upload e2e artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-examples-e2e-artifacts
+          path: packages/examples/rust/logs/e2e
+          if-no-files-found: ignore
+
   docs:
     name: Docs (link check)
     runs-on: ubuntu-latest
