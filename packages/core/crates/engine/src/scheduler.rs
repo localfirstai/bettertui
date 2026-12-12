@@ -473,7 +473,7 @@ impl Scheduler {
     }
 
     pub fn execute_idle_callbacks(&mut self) {
-        let callbacks: Vec<_> = self.idle_callbacks.drain(..).collect();
+        let callbacks: Vec<_> = std::mem::take(&mut self.idle_callbacks);
         for callback in callbacks {
             callback();
             self.stats.idle_callbacks_executed += 1;
