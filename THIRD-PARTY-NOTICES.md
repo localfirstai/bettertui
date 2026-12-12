@@ -93,6 +93,15 @@ target via its published npm packages (`apps/benchmark-comparison`). No
 source code from OpenTUI is included in this repository or its published
 packages.
 
+### Herdr skill (vendored documentation)
+
+- **Upstream**: <https://github.com/herdrdev/herdr> (`skills/herdr/SKILL.md`)
+- **License**: Apache-2.0 — [`LICENSES/Apache-2.0.txt`](./LICENSES/Apache-2.0.txt)
+
+The Herdr agent skill is vendored verbatim at `.agents/skills/herdr/SKILL.md`
+as repo-local agent tooling (see `AGENTS.md`, "Herdr Terminal UI Testing").
+It is documentation only and is not included in any published package.
+
 ---
 
 ## Distribution and compliance notes

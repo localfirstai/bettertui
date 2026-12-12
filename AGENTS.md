@@ -78,3 +78,16 @@ These rules are **critical** and apply to every change:
 
 - **Debugging Code:** ALL debugging scripts and tools must be placed inside `packages/examples/src/debug/` ONLY. Never write standalone debug scripts in the root directory or under `scripts/`.
 - **Log Files:** ALL application and debug log files MUST be placed in `logs/*` ONLY. Never write `.log` files to the root directory or outside `logs/`.
+
+## Herdr Terminal UI Testing
+
+- **Vendored skill:** `.agents/skills/herdr/SKILL.md` (upstream `herdrdev/herdr`, Apache-2.0) teaches agents the Herdr pane/agent CLI. It requires `HERDR_ENV=1` (agent running inside a Herdr-managed pane) — never use it to inspect or control a focused session from outside Herdr. The file header records its source and retrieval date; refresh it deliberately, not casually.
+- **Local Windows install:** the desktop install (herdr-core `hc` 0.1.23) exposes a *different* CLI as `hc` (`%LOCALAPPDATA%\Programs\herdr-core\hc.exe`; `hc --skill` prints its manual). `hc` manages persistent child terminals (`t7`, `t1b`, …), not workspaces/panes, and is not on `PATH` by default — invoke it by full path. Do not mix `herdr` pane commands with `hc` terminal commands.
+- **Local default config:** no config file exists at `%APPDATA%\herdr-core\config.toml` or `~/.config/herdr-core/config.toml`, so built-in defaults apply: `notes=false`, `draft_wait=60`, `wait_timeout=180`, headless terminals 200×120, `TERM=xterm-256color`, `COLORTERM=truecolor`, `TERM_PROGRAM=ghostty`. Server state lives in `%LOCALAPPDATA%\herdr-core\default\` (the `default` session).
+- **Outside automation workflow** (agent not inside Herdr): create only your own terminals and clean up only those:
+  - `hc ls` — list live terminals; read-only recon. Never `send`/`keys`/`kill`/`rm` a terminal you did not create.
+  - `hc run --bg --name bettertui-ui --cwd packages/examples/vanilla-ts node dist/index.mjs` — launch the built examples launcher in a new terminal (build core + examples first; `pnpm dev` needs `tsx`, which fresh installs may not link); parse the returned t-ID from its output, never guess it.
+  - `hc wait <t> --output "Filter examples"` — wait for first render. Use `hc wait`, never sleep/poll loops; one wait per tool call.
+  - `hc read <t>` — visible screen; `hc read --lines 100 <t>` — screen plus history. Review layout and text at the default 200×120 headless size.
+  - `hc keys <t> <key>` — send one key per call, then `hc read` after it settles. Verified against the launcher: any single key (Tab, Down, printable, even F5) currently activates the selected example after a short delay, despite the footer advertising Tab/Esc focus toggle and ↑↓/j/k navigation — treat the first keypress as "run selected" until the launcher key handling is fixed. `ctrl+c` quits from the menu.
+  - `hc kill <t>` then `hc rm <t>` — remove only your test terminal when done.
