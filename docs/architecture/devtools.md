@@ -9,8 +9,7 @@ DevTools — integrated directly with the renderer so an overlay can composite
 onto the frame and read engine internals without any external process.
 
 The standalone `@bettertui/devtools` package has been retired; everything is
-re-exported from `@bettertui/core`. See the
-[task plan](../../tasks/devtools-in-core-plan.md) for the migration history.
+re-exported from `@bettertui/core`.
 
 ---
 

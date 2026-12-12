@@ -56,5 +56,5 @@ Failure artifacts (screen SVG + session recording) land in `logs/e2e/`
 
 ## Related Documentation
 
-- [Examples guide](../../docs/examples.md)
-- [@bettertui/core API](../../docs/api/packages/core.md)
+- [Examples guide](../../../docs/examples.md)
+- [@bettertui/core API](../../../docs/api/packages/core.md)
