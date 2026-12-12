@@ -1,183 +1,175 @@
-export { Keymap } from "./keybinding";
+export type { Clock, TimerHandle } from "./clock";
+export { SystemClock } from "./clock";
 export type {
-  KeymapEvent,
-  CommandHandler,
-  CommandContext,
-  CommandEntry,
-  InterceptHandler,
-  InterceptContext,
-  KeyListener,
-  KeymapOptions,
   ActiveKeyInfo,
   BindingInfo,
+  CommandContext,
+  CommandEntry,
+  CommandHandler,
+  InterceptContext,
+  InterceptHandler,
+  KeyListener,
+  KeymapEvent,
+  KeymapOptions,
 } from "./keybinding";
-
-export { SystemClock } from "./clock";
-export type { Clock, TimerHandle } from "./clock";
-
+export { Keymap } from "./keybinding";
+export type { KeyHandlerEventMap } from "./keyHandler";
 export {
-  isValidColor,
-  validateLayoutConstraints,
-  validateStyle,
-  validate,
-  warnIfInvalid,
-} from "./validation";
-export type { ValidationError, ValidationResult } from "./validation";
-
-export {
-  parseKeypress,
-  nonAlphanumericKeys,
-  terminalNamedSingleStrokeKeys,
-} from "./parseKeypress";
+  InternalKeyHandler,
+  KeyEvent as KeyboardEvent,
+  KeyEvent,
+  KeyHandler,
+  PasteEvent,
+} from "./keyHandler";
+export { KeyInput } from "./keyInput";
 export type {
-  ParsedKey,
   KeyEventType,
+  ParsedKey,
   ParseKeypressOptions,
 } from "./parseKeypress";
-
 export {
-  parseKittyKeyboard,
+  nonAlphanumericKeys,
+  parseKeypress,
+  terminalNamedSingleStrokeKeys,
+} from "./parseKeypress";
+export {
   kittyNamedSingleStrokeKeys,
+  parseKittyKeyboard,
 } from "./parseKeypressKitty";
-
-export { MouseParser } from "./parseMouse";
 export type { MouseEventType, RawMouseEvent, ScrollInfo } from "./parseMouse";
-
-export { KeyHandler, InternalKeyHandler, PasteEvent } from "./keyHandler";
-export { KeyEvent as KeyboardEvent, KeyEvent } from "./keyHandler";
-export type { KeyHandlerEventMap } from "./keyHandler";
-
-export {
-  defaultKeyAliases,
-  mergeKeyAliases,
-  mergeKeyBindings,
-  getKeyBindingKey,
-  getKeyBindingKeys,
-  getKeyBindingAction,
-  matchesKeyBinding,
-  buildKeyBindingsMap,
-  keyBindingToString,
-} from "./renderableKeyBindings";
+export { MouseParser } from "./parseMouse";
 export type {
+  KeyAliasMap,
   KeyBinding,
   KeyBindingLike,
   KeyBindingLookup,
-  KeyAliasMap,
 } from "./renderableKeyBindings";
 
-export { KeyInput } from "./keyInput";
-
-export { StdinParser } from "./stdinParser";
+export {
+  buildKeyBindingsMap,
+  defaultKeyAliases,
+  getKeyBindingAction,
+  getKeyBindingKey,
+  getKeyBindingKeys,
+  keyBindingToString,
+  matchesKeyBinding,
+  mergeKeyAliases,
+  mergeKeyBindings,
+} from "./renderableKeyBindings";
 export type {
+  PasteMetadata,
   StdinEvent,
   StdinParserOptions,
   StdinParserProtocolContext,
   StdinResponseProtocol,
-  PasteMetadata,
 } from "./stdinParser";
+export { StdinParser } from "./stdinParser";
+export type { ValidationError, ValidationResult } from "./validation";
+export {
+  isValidColor,
+  validate,
+  validateLayoutConstraints,
+  validateStyle,
+  warnIfInvalid,
+} from "./validation";
 
 // ── New exports ───────────────────────────────────────────────────────────────
 
-export { RGBA, parseColor, rgbaToEngineColor } from "./rgba";
-export type { ColorInput } from "./rgba";
-
+export type { EnvVarConfig } from "./env";
 export {
-  TextAttributes,
-  StyledText,
-  isStyledText,
-  stringToStyledText,
-  styledTextToAnsi,
-  visibleWidth,
-  t,
-  // Style attribute helpers
-  bold,
-  italic,
-  underline,
-  strikethrough,
-  dim,
-  reverse,
-  blink,
-  // Named fg colors
-  black,
-  red,
-  green,
-  yellow,
-  blue,
-  magenta,
-  cyan,
-  white,
-  brightBlack,
-  brightRed,
-  brightGreen,
-  brightYellow,
-  brightBlue,
-  brightMagenta,
-  brightCyan,
-  brightWhite,
-  // Named bg colors
-  bgBlack,
-  bgRed,
-  bgGreen,
-  bgBlue,
-  bgYellow,
-  bgCyan,
-  bgMagenta,
-  bgWhite,
-  // Curried helpers
-  fg,
-  bg,
-  link,
-} from "./styledText";
-export type { TextChunk, StylableInput } from "./styledText";
-
+  clearEnvCache,
+  env,
+  generateEnvColored,
+  generateEnvMarkdown,
+  getAllEnvVarConfigs,
+  getEnvVarConfig,
+  registerEnvVar,
+} from "./env";
 export {
   CliRenderEvents,
-  RenderableEvents,
   InputEvents,
-  SelectEvents,
-  TabSelectEvents,
-  SliderEvents,
   LayoutEvents,
+  RenderableEvents,
+  SelectEvents,
+  SliderEvents,
+  TabSelectEvents,
 } from "./renderableEvents";
+export type { ColorInput } from "./rgba";
+export { parseColor, RGBA, rgbaToEngineColor } from "./rgba";
 
 export {
-  singleton,
-  getSingleton,
   destroySingleton,
+  getSingleton,
   hasSingleton,
+  singleton,
 } from "./singleton";
-
+export type { StylableInput, TextChunk } from "./styledText";
 export {
-  env,
-  registerEnvVar,
-  getEnvVarConfig,
-  getAllEnvVarConfigs,
-  clearEnvCache,
-  generateEnvMarkdown,
-  generateEnvColored,
-} from "./env";
-export type { EnvVarConfig } from "./env";
-
-export { Timeline, createTimeline } from "./timeline";
+  bg,
+  // Named bg colors
+  bgBlack,
+  bgBlue,
+  bgCyan,
+  bgGreen,
+  bgMagenta,
+  bgRed,
+  bgWhite,
+  bgYellow,
+  // Named fg colors
+  black,
+  blink,
+  blue,
+  // Style attribute helpers
+  bold,
+  brightBlack,
+  brightBlue,
+  brightCyan,
+  brightGreen,
+  brightMagenta,
+  brightRed,
+  brightWhite,
+  brightYellow,
+  cyan,
+  dim,
+  // Curried helpers
+  fg,
+  green,
+  isStyledText,
+  italic,
+  link,
+  magenta,
+  red,
+  reverse,
+  StyledText,
+  strikethrough,
+  stringToStyledText,
+  styledTextToAnsi,
+  TextAttributes,
+  t,
+  underline,
+  visibleWidth,
+  white,
+  yellow,
+} from "./styledText";
 export type { TimelineOptions, TweenConfig } from "./timeline";
-
-export { wordBoundaryLeft, wordBoundaryRight } from "./wordBoundary";
+export { createTimeline, Timeline } from "./timeline";
+export type { VNode } from "./vnode";
 
 export {
-  h,
-  instantiate,
-  delegate,
-  maybeMakeRenderable,
+  ASCIIFont as VNodeASCIIFont,
   // VNode factories (prefixed to avoid clash with widget classes)
   Box as VNodeBox,
-  Text as VNodeText,
+  Code as VNodeCode,
+  delegate,
+  Generic,
+  h,
   Input as VNodeInput,
+  instantiate,
+  maybeMakeRenderable,
+  ScrollBox as VNodeScrollBox,
   Select as VNodeSelect,
   TabSelect as VNodeTabSelect,
-  Code as VNodeCode,
-  Generic,
-  ScrollBox as VNodeScrollBox,
-  ASCIIFont as VNodeASCIIFont,
+  Text as VNodeText,
   vstyles,
 } from "./vnode";
-export type { VNode } from "./vnode";
+export { wordBoundaryLeft, wordBoundaryRight } from "./wordBoundary";

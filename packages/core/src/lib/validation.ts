@@ -1,8 +1,8 @@
+export type { ValidationError, ValidationResult } from "@bettertui/shared";
 export {
   isValidColor,
+  validate,
   validateLayoutConstraints,
   validateStyle,
-  validate,
   warnIfInvalid,
 } from "@bettertui/shared";
-export type { ValidationError, ValidationResult } from "@bettertui/shared";

@@ -1,5 +1,5 @@
-import { Keymap } from "../lib/keybinding";
 import type { KeymapOptions } from "../lib/keybinding";
+import { Keymap } from "../lib/keybinding";
 import type { NapiKeymap } from "../platform/binding";
 import type { BindingInfo } from "../platform/platform.types";
 

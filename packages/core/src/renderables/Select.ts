@@ -11,15 +11,15 @@
 import type { KeyEvent } from "../lib/keyHandler";
 import { RenderableEvents, SelectEvents } from "../lib/renderableEvents";
 import {
-  type KeyAliasMap,
-  type KeyBinding,
   buildKeyBindingsMap,
   defaultKeyAliases,
   getKeyBindingAction,
+  type KeyAliasMap,
+  type KeyBinding,
   mergeKeyAliases,
   mergeKeyBindings,
 } from "../lib/renderableKeyBindings";
-import { type ColorInput, type RGBA, parseColor } from "../lib/rgba";
+import { type ColorInput, parseColor, type RGBA } from "../lib/rgba";
 import type { CliRenderer } from "../platform/cliRenderer";
 import { Box, type BoxOptions } from "./Box";
 

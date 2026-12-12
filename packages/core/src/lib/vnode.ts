@@ -162,12 +162,12 @@ export function CodeVNode(props?: CodeOptions, ...children: VNode[]): VNode {
 
 export {
   BoxVNode as Box,
-  TextVNode as Text,
+  CodeVNode as Code,
+  GenericVNode as Generic,
   InputVNode as Input,
   SelectVNode as Select,
   TabSelectVNode as TabSelect,
-  CodeVNode as Code,
-  GenericVNode as Generic,
+  TextVNode as Text,
 };
 
 export function GenericVNode(

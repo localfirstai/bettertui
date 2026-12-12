@@ -16,7 +16,7 @@
  * Preconditions: `@bettertui/core` must be built.
  */
 
-import { type NapiSpanFeed, type NativeSpanFeedOptions, createSpanFeed } from "@bettertui/core";
+import { createSpanFeed, type NapiSpanFeed, type NativeSpanFeedOptions } from "@bettertui/core";
 import { bench, describe } from "vitest";
 
 const DEFAULT_OPTS: NativeSpanFeedOptions = {};

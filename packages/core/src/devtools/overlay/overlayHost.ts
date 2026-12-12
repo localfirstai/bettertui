@@ -1,6 +1,6 @@
 import type { DiagnosticSnapshot } from "../../platform/logger";
 import type { DevTools } from "../index";
-import { RESET, RESTORE_CURSOR, SAVE_CURSOR, displayWidth, drawBox, moveTo } from "./ansiUtils";
+import { displayWidth, drawBox, moveTo, RESET, RESTORE_CURSOR, SAVE_CURSOR } from "./ansiUtils";
 import { DebugPanel, type Panel, type PanelContext } from "./panel.types";
 import { dirtyRegionsPanel } from "./panels/dirtyRegionsPanel";
 import { eventsPanel } from "./panels/eventsPanel";

@@ -12,7 +12,7 @@
  * Preconditions: `@bettertui/core` must be built.
  */
 
-import { type Command, CommandBuffer, type NapiEngine, createEngine } from "@bettertui/core";
+import { type Command, CommandBuffer, createEngine, type NapiEngine } from "@bettertui/core";
 import { bench, describe } from "vitest";
 
 interface TreeNode {

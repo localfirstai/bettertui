@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { makeUniversalRenderer } from "../renderer/hostConfig";
-import { NO_NODE, createTreeState } from "../renderer/treeState";
+import { createTreeState, NO_NODE } from "../renderer/treeState";
 
 // ── TreeState tests ───────────────────────────────────────────────────────────
 

@@ -1,3 +1,17 @@
+export {
+  COLOR_REGEX,
+  DEFAULT_THEME,
+  NAMED_COLORS,
+  RGB_REGEX,
+  RGBA_REGEX,
+  VALID_ALIGN_ITEMS,
+  VALID_ALIGN_SELVES,
+  VALID_FLEX_DIRECTIONS,
+  VALID_FLEX_WRAPS,
+  VALID_JUSTIFY_CONTENTS,
+  VALID_OVERFLOWS,
+  VALID_POSITIONS,
+} from "./consts";
 export type {
   AlignItems,
   AlignSelf,
@@ -28,21 +42,6 @@ export type {
   ValidationError,
   ValidationResult,
 } from "./types/index";
-
-export {
-  COLOR_REGEX,
-  DEFAULT_THEME,
-  NAMED_COLORS,
-  RGB_REGEX,
-  RGBA_REGEX,
-  VALID_ALIGN_ITEMS,
-  VALID_ALIGN_SELVES,
-  VALID_FLEX_DIRECTIONS,
-  VALID_FLEX_WRAPS,
-  VALID_JUSTIFY_CONTENTS,
-  VALID_OVERFLOWS,
-  VALID_POSITIONS,
-} from "./consts";
 
 export {
   generateId,

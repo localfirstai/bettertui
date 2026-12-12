@@ -7,11 +7,11 @@
 
 import { Buffer } from "node:buffer";
 import { type Clock, SystemClock, type TimerHandle } from "./clock";
-import { parseKeypress } from "./parseKeypress";
 import type { ParsedKey } from "./parseKeypress";
+import { parseKeypress } from "./parseKeypress";
 import { MouseParser, type RawMouseEvent } from "./parseMouse";
 
-export { SystemClock, type Clock, type TimerHandle } from "./clock";
+export { type Clock, SystemClock, type TimerHandle } from "./clock";
 
 export type StdinResponseProtocol = "csi" | "cpr" | "osc" | "dcs" | "apc" | "unknown";
 

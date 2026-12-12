@@ -10,10 +10,14 @@
  * - `children` setter re-parents the new children and marks the node dirty.
  */
 
-import { type ColorInput, type RGBA, parseColor } from "../lib/rgba";
-import { type StyledText, type TextChunk, styledTextToAnsi } from "../lib/styledText";
-import { TextAttributes } from "../lib/styledText";
-import { StyledText as StyledTextClass } from "../lib/styledText";
+import { type ColorInput, parseColor, type RGBA } from "../lib/rgba";
+import {
+  type StyledText,
+  StyledText as StyledTextClass,
+  styledTextToAnsi,
+  TextAttributes,
+  type TextChunk,
+} from "../lib/styledText";
 
 export interface TextNodeOptions {
   id?: string;

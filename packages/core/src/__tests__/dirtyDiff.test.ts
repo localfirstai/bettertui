@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CommandBuffer } from "../command";
 import type { Command } from "../command";
+import { CommandBuffer } from "../command";
 import { createReconciler } from "../index";
 import { CommandRuntime } from "../runtime";
 

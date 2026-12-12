@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Command } from "../command";
 import {
+  appendChild,
   CommandBuffer,
   CommandRuntime,
-  appendChild,
   commitTextUpdate,
   commitUpdate,
   createInstance,

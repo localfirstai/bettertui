@@ -19,7 +19,7 @@
  *   O(n) serialise-on-every-frame).
  */
 
-import { type ColorInput, type RGBA, parseColor, rgbaToEngineColor } from "../lib/rgba";
+import { type ColorInput, parseColor, type RGBA, rgbaToEngineColor } from "../lib/rgba";
 import { StyledText, styledTextToAnsi } from "../lib/styledText";
 import type { CliRenderer } from "../platform/cliRenderer";
 import { Box, type BoxOptions } from "./Box";

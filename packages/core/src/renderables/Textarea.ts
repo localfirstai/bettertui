@@ -4,7 +4,7 @@
 
 import type { KeyEvent } from "../lib/keyHandler";
 import { InputEvents, RenderableEvents } from "../lib/renderableEvents";
-import { type ColorInput, type RGBA, parseColor, rgbaToEngineColor } from "../lib/rgba";
+import { type ColorInput, parseColor, type RGBA, rgbaToEngineColor } from "../lib/rgba";
 import type { CliRenderer } from "../platform/cliRenderer";
 import { Box, type BoxOptions } from "./Box";
 

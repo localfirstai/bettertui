@@ -1,5 +1,5 @@
-import { createKeymap as createNativeKeymap } from "../platform/binding";
 import type { NapiKeymap } from "../platform/binding";
+import { createKeymap as createNativeKeymap } from "../platform/binding";
 
 export interface BindingInfo {
   id: string;

@@ -1,7 +1,7 @@
 import {
+  appendChild,
   CommandBuffer,
   CommandRuntime,
-  appendChild,
   commitTextUpdate,
   commitUpdate,
   createInstance,

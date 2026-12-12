@@ -10,8 +10,8 @@ import { EventEmitter } from "node:events";
 import { CliRenderEvents } from "../lib/renderableEvents";
 import type { ColorInput } from "../lib/rgba";
 import type { CliRenderer } from "../platform/cliRenderer";
-import { Box } from "./Box";
 import type { BorderSide, BorderStyleKind, BoxOptions } from "./Box";
+import { Box } from "./Box";
 
 // ── Option interfaces ──────────────────────────────────────────────────────────
 
