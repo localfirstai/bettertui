@@ -328,7 +328,7 @@
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
     function runGlow() {
-      let last;
+      let last: ReturnType<typeof animate> | undefined;
       rings.forEach((ring, i) => {
         last = animate(
           ring,
@@ -336,7 +336,7 @@
           { duration: 1.8, delay: i * 1.4 },
         );
       });
-      last.finished.then(() => setTimeout(runGlow, 1500));
+      last?.finished.then(() => setTimeout(runGlow, 1500));
     }
 
     const stop = inView(section, () => {

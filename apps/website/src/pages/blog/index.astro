@@ -10,11 +10,11 @@ const posts = (await getCollection("blog")).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 
-const formatDate = (date) =>
+const formatDate = (date: Date) =>
   date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
-const readingTime = (body: string) => {
-  const words = body.trim().split(/\s+/).filter(Boolean).length;
+const readingTime = (body: string | undefined) => {
+  const words = (body ?? "").trim().split(/\s+/).filter(Boolean).length;
   return `${Math.max(1, Math.ceil(words / 220))} min read`;
 };
 

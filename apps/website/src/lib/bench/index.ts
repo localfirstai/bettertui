@@ -1,4 +1,4 @@
-import type { AppMetrics, RawResult } from "./bench.types";
+import type { AppComparison, AppMetrics, FailedRunResult, RawResult } from "./bench.types";
 import { measuredReport } from "./measuredData";
 
 export type {
@@ -15,12 +15,8 @@ export type {
 export { METRIC_COUNT, OPENTUI_RENDERABLE_CAP } from "./definitions";
 export { measuredReport } from "./measuredData";
 
-export function isFailed(result: RawResult | undefined): result is FailedRunLike {
+export function isFailed(result: RawResult | undefined): result is FailedRunResult {
   return result !== undefined && "error" in result && typeof result.error === "string";
-}
-
-interface FailedRunLike {
-  error: string;
 }
 
 export function metricsOf(result: RawResult | undefined): AppMetrics | undefined {
