@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest an improvement or a new capability for BetterTUI.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Requests here record demand and help prioritise. For substantial work, check `docs/ROADMAP.md` and `docs/architecture/` first so the proposal fits the design.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or gap
+      description: What are you trying to do, and what stands in the way?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: What would you expect BetterTUI to do instead?
+    validations:
+      required: false

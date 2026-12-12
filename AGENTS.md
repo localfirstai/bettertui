@@ -91,3 +91,16 @@ These rules are **critical** and apply to every change:
   - `hc read <t>` — visible screen; `hc read --lines 100 <t>` — screen plus history. Review layout and text at the default 200×120 headless size.
   - `hc keys <t> <key>` — send one key per call, then `hc read` after it settles. Verified against the launcher: any single key (Tab, Down, printable, even F5) currently activates the selected example after a short delay, despite the footer advertising Tab/Esc focus toggle and ↑↓/j/k navigation — treat the first keypress as "run selected" until the launcher key handling is fixed. `ctrl+c` quits from the menu.
   - `hc kill <t>` then `hc rm <t>` — remove only your test terminal when done.
+
+## GitHub PR Flow
+
+Binding for every task:
+
+- **Issue first.** Every change is tied to a valid issue. Find or create the issue before starting work, and claim it with a comment (e.g. `Claiming this issue.`).
+- **Stale claims.** If an issue was claimed more than 1 week ago and no PR has been opened, comment asking for a status update and whether you can take the task. Do not start until the claimant confirms. If there is no reply, wait 5 days after your status request, then comment that you are claiming the issue and begin work.
+- **Branch names** use `type/<issue-number>-<short-kebab-description>` (e.g. `feat/142-widget-refresh-race`, `docs/29-github-pr-flow`). Use the same `type` values as commits: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
+- **Draft PR immediately (persistent development).** As soon as the first commit is pushed, open a **draft PR** linked to the issue (`Closes #<n>`) and keep committing directly to its branch until the work is done. The draft PR branch is the work's persistent home — do not work on un-pushed local branches. Mark ready-for-review only when validation (below) is complete.
+- **Commits** follow the standard convention: `type(scope): subject`, imperative mood, body explains why, no generated attribution footers.
+- **PR contents.** Every PR links a valid issue, describes the problem and approach, lists the exact validation commands run with results (never claim checks passed if they did not run), and calls out user-visible changes, permissions, network access, subprocesses, or new native dependencies. Include screenshots or terminal captures for UI changes.
+- **No direct pushes to `main`.** Merge through PR/merge queue. Admin bypass is only for failures proven pre-existing (evidence in the PR) — never for failures caused by your own change.
+- Local task registries (e.g. an `.agents/tasks/` folder) are deliberately **not** used: this repo's `.agents/` holds tracked skills, and the GitHub issue + draft PR branch is the persistent record here.
