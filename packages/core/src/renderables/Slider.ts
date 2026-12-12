@@ -4,7 +4,7 @@
 
 import type { KeyEvent } from "../lib/keyHandler";
 import { RenderableEvents, SliderEvents } from "../lib/renderableEvents";
-import { type ColorInput, type RGBA, parseColor } from "../lib/rgba";
+import { type ColorInput, parseColor, type RGBA } from "../lib/rgba";
 import type { CliRenderer } from "../platform/cliRenderer";
 import { Box, type BoxOptions } from "./Box";
 
@@ -133,14 +133,11 @@ export class Slider extends Box {
     if (!this._focused || this._isDestroyed) return;
 
     if (this._orientation === "horizontal") {
+      const step = key.shift ? this._step * 10 : this._step;
       if (key.name === "left") {
-        this.value -= this._step;
+        this.value -= step;
       } else if (key.name === "right") {
-        this.value += this._step;
-      } else if (key.shift && key.name === "left") {
-        this.value -= this._step * 10;
-      } else if (key.shift && key.name === "right") {
-        this.value += this._step * 10;
+        this.value += step;
       }
     } else {
       if (key.name === "up") {
