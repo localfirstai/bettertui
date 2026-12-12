@@ -1,63 +1,64 @@
 // ─── Types ───────────────────────────────────────────────────────────────────
+
+export type { CapabilityInspectorOptions } from "./capabilityInspector";
+export { CapabilityInspector } from "./capabilityInspector";
+export type { CommandInspectorOptions } from "./commandInspector";
+export { CommandInspector } from "./commandInspector";
+export type { CallerInfo, ConsoleLogEntry } from "./consoleCapture";
+export {
+  ConsoleLogLevel,
+  capture,
+  TerminalConsoleCache,
+  terminalConsoleCache,
+} from "./consoleCapture";
 export type {
-  LogLevel as DevToolsLogLevel,
-  LogEntry,
   CommandType,
-  RecordedCommand,
-  EventCategory,
-  RecordedEvent,
-  FrameMetrics,
-  PerformanceSnapshot,
   DevToolsNode,
-  SchedulerSnapshot,
+  DiagnosticExport,
+  EventCategory,
   FocusSnapshot,
+  FrameMetrics,
+  LogEntry,
+  LogLevel as DevToolsLogLevel,
+  PerformanceSnapshot,
+  RecordedCommand,
+  RecordedEvent,
+  SchedulerSnapshot,
+  SnapshotDiff,
   TerminalCapabilities as DevToolsTerminalCapabilities,
   TimelineEntry,
   TreeSnapshot,
-  SnapshotDiff,
-  DiagnosticExport,
 } from "./devtools.types";
-
+export type { EventInspectorOptions } from "./eventInspector";
+export { EventInspector } from "./eventInspector";
+export type { ExportData, ExportOptions } from "./export";
+export { createExport, createSummary, exportToJson } from "./export";
+export type { FocusInspectorOptions } from "./focusInspector";
+export { FocusInspector } from "./focusInspector";
+export type { LoggerOptions } from "./logger";
 // ─── Modules ─────────────────────────────────────────────────────────────────
 export { Logger as DevToolsLogger } from "./logger";
-export type { LoggerOptions } from "./logger";
-export { CommandInspector } from "./commandInspector";
-export type { CommandInspectorOptions } from "./commandInspector";
-export { EventInspector } from "./eventInspector";
-export type { EventInspectorOptions } from "./eventInspector";
-export { PerformanceTracker } from "./performance";
-export type { PerformanceTrackerOptions } from "./performance";
-export { TreeInspector } from "./treeInspector";
-export type { TreeInspectorOptions } from "./treeInspector";
-export { SchedulerInspector } from "./schedulerInspector";
-export type { SchedulerInspectorOptions } from "./schedulerInspector";
-export { FocusInspector } from "./focusInspector";
-export type { FocusInspectorOptions } from "./focusInspector";
-export { CapabilityInspector } from "./capabilityInspector";
-export type { CapabilityInspectorOptions } from "./capabilityInspector";
-export { DevToolsTimeline } from "./timeline";
-export type { DevToolsTimelineOptions } from "./timeline";
-export { SnapshotManager } from "./snapshot";
-export type { SnapshotOptions } from "./snapshot";
-export { createExport, exportToJson, createSummary } from "./export";
-export type { ExportOptions, ExportData } from "./export";
-export {
-  TerminalConsoleCache,
-  terminalConsoleCache,
-  ConsoleLogLevel,
-  capture,
-} from "./consoleCapture";
-export type { ConsoleLogEntry, CallerInfo } from "./consoleCapture";
-
+export * as ansi from "./overlay/ansiUtils";
+export type { OverlayCorner, OverlayHostOptions } from "./overlay/overlayHost";
 // ─── Overlay ─────────────────────────────────────────────────────────────────
 export { OverlayHost } from "./overlay/overlayHost";
-export type { OverlayHostOptions, OverlayCorner } from "./overlay/overlayHost";
-export { DebugPanel } from "./overlay/panel.types";
 export type { Panel, PanelContext } from "./overlay/panel.types";
-export * as ansi from "./overlay/ansiUtils";
+export { DebugPanel } from "./overlay/panel.types";
+export type { PerformanceTrackerOptions } from "./performance";
+export { PerformanceTracker } from "./performance";
+export type { SchedulerInspectorOptions } from "./schedulerInspector";
+export { SchedulerInspector } from "./schedulerInspector";
+export type { SnapshotOptions } from "./snapshot";
+export { SnapshotManager } from "./snapshot";
+export type { DevToolsTimelineOptions } from "./timeline";
+export { DevToolsTimeline } from "./timeline";
+export type { TreeInspectorOptions } from "./treeInspector";
+export { TreeInspector } from "./treeInspector";
 
 // ─── DevTools Interface ──────────────────────────────────────────────────────
 
+import { CapabilityInspector } from "./capabilityInspector";
+import { CommandInspector } from "./commandInspector";
 import type {
   DevToolsNode,
   DiagnosticExport,
@@ -68,15 +69,12 @@ import type {
   SchedulerSnapshot,
   TerminalCapabilities,
 } from "./devtools.types";
-import type { ExportOptions } from "./export";
-import { DebugPanel } from "./overlay/panel.types";
-
-import { CapabilityInspector } from "./capabilityInspector";
-import { CommandInspector } from "./commandInspector";
 import { EventInspector } from "./eventInspector";
+import type { ExportOptions } from "./export";
 import { createExport, createSummary, exportToJson } from "./export";
 import { FocusInspector } from "./focusInspector";
 import { Logger } from "./logger";
+import { DebugPanel } from "./overlay/panel.types";
 import { PerformanceTracker } from "./performance";
 import { SchedulerInspector } from "./schedulerInspector";
 import { SnapshotManager } from "./snapshot";

@@ -51,6 +51,7 @@ packages/core/crates/engine/*.node
 
 # Sanpshot
 *.snap
+!packages/core/crates/engine/tests/snapshots/*.snap
 
 # Adhoc
 .plan

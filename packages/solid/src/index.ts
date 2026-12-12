@@ -23,8 +23,8 @@
 
 // ── Renderer ──────────────────────────────────────────────────────────────────
 
-export { createRoot, render } from "./renderer/createRoot";
 export type { Root } from "./renderer/createRoot";
+export { createRoot, render } from "./renderer/createRoot";
 
 // ── Context ───────────────────────────────────────────────────────────────────
 
@@ -32,18 +32,18 @@ export { RendererContext, useRenderer } from "./context/rendererContext";
 
 // ── Hooks ─────────────────────────────────────────────────────────────────────
 
+export type {
+  TerminalDimensions,
+  ThemeMode,
+  UseFocusResult,
+  UseKeyboardOptions,
+} from "./hooks/index";
 export {
   useFocus,
   useKeyboard,
   useTerminalDimensions,
   useTheme,
   useTimeline,
-} from "./hooks/index";
-export type {
-  UseFocusResult,
-  UseKeyboardOptions,
-  TerminalDimensions,
-  ThemeMode,
 } from "./hooks/index";
 
 // ── JSX types ─────────────────────────────────────────────────────────────────

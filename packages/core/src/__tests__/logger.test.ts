@@ -11,7 +11,7 @@ import {
   loggerSetLevel,
   loggerSetModuleFilter,
 } from "../platform/binding";
-import { type DiagnosticSnapshot, cacheHitRatio } from "../platform/logger";
+import { cacheHitRatio, type DiagnosticSnapshot } from "../platform/logger";
 
 // These tests exercise the real native logger through the napi binding.
 // The tracing subscriber is process-global and can only be installed once,

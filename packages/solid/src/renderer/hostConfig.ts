@@ -9,7 +9,7 @@
 import type { CliRenderer } from "@bettertui/core";
 import type { LayoutConstraints, Style } from "@bettertui/shared";
 import { createRenderer } from "solid-js/universal";
-import { NO_NODE, createTreeState } from "./treeState";
+import { createTreeState, NO_NODE } from "./treeState";
 
 // ── Prop helpers ──────────────────────────────────────────────────────────────
 

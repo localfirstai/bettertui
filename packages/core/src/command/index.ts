@@ -1,22 +1,22 @@
+export { CommandBuffer } from "./buffer";
 export type {
+  Command,
+  CommandBufferConsumer,
+  HostConfig,
   HostContext,
   Instance,
   TextInstance,
-  HostConfig,
-  Command,
-  CommandBufferConsumer,
 } from "./command.types";
-export { CommandBuffer } from "./buffer";
 export {
-  generateId,
+  appendChild,
+  commitTextUpdate,
+  commitUpdate,
   createInstance,
   createTextInstance,
-  appendChild,
-  removeChild,
+  finalizeInitialChildren,
+  generateId,
   insertBefore,
   prepareUpdate,
-  commitUpdate,
-  commitTextUpdate,
-  finalizeInitialChildren,
+  removeChild,
   resetAfterCommit,
 } from "./tree";

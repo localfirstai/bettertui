@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  ROUNDED_BOX,
   bar,
   displayWidth,
   drawBox,
   moveTo,
   padEnd,
   padStart,
+  ROUNDED_BOX,
   sgr,
   sparkline,
   stripAnsi,

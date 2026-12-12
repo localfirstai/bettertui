@@ -1,5 +1,5 @@
-import { generateId } from "@bettertui/shared";
 import type { KeyEvent, MouseEvent } from "@bettertui/shared";
+import { generateId } from "@bettertui/shared";
 import type { Command, CommandBufferConsumer } from "./command/command.types";
 import type { CliRenderer } from "./platform/cliRenderer";
 

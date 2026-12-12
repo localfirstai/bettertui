@@ -17,7 +17,7 @@
  * Preconditions: none (pure-TS).
  */
 
-import { CommandBuffer, type Instance, type TextInstance, createReconciler } from "@bettertui/core";
+import { CommandBuffer, createReconciler, type Instance, type TextInstance } from "@bettertui/core";
 import { bench, describe } from "vitest";
 
 function makeChildren(n: number): Instance[] {

@@ -6,8 +6,8 @@
  * within the same component share the same instance.
  */
 
-import { createDarkTheme, createLightTheme } from "@bettertui/core";
 import type { NapiTheme } from "@bettertui/core";
+import { createDarkTheme, createLightTheme } from "@bettertui/core";
 import { createMemo } from "solid-js";
 
 export type ThemeMode = "dark" | "light";

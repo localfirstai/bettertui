@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Spring, Tween, clamp, easing, inverseLerp, lerp, smoothstep } from "../animations";
+import { clamp, easing, inverseLerp, lerp, Spring, smoothstep, Tween } from "../animations";
 
 // ── easing ────────────────────────────────────────────────────────────────────
 

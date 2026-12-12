@@ -17,9 +17,9 @@
 import {
   Keymap,
   MouseParser,
-  StdinParser,
   parseKeypress,
   parseKittyKeyboard,
+  StdinParser,
 } from "@bettertui/core";
 import { bench, describe } from "vitest";
 

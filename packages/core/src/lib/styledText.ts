@@ -4,7 +4,7 @@
  * rich text with colors, bold, italic, and other attributes.
  */
 
-import { type ColorInput, type RGBA, parseColor } from "./rgba";
+import { type ColorInput, parseColor, type RGBA } from "./rgba";
 
 /** TextAttributes bitmask constants. */
 export const TextAttributes = {

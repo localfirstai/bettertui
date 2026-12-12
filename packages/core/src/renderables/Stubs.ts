@@ -4,7 +4,7 @@
  */
 
 import { renderFontToText } from "../lib/asciiFont";
-import { type ColorInput, RGBA, parseColor } from "../lib/rgba";
+import { type ColorInput, parseColor, RGBA } from "../lib/rgba";
 import type { StyledText, TextChunk } from "../lib/styledText";
 import type { CliRenderer } from "../platform/cliRenderer";
 import { type BorderStyleKind, Box, type BoxOptions } from "./Box";

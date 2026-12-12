@@ -6,7 +6,7 @@
 import { EventEmitter } from "node:events";
 import type { LayoutConstraints } from "@bettertui/shared";
 import { RenderableEvents } from "../lib/renderableEvents";
-import { type ColorInput, type RGBA, parseColor, rgbaToEngineColor } from "../lib/rgba";
+import { type ColorInput, parseColor, type RGBA, rgbaToEngineColor } from "../lib/rgba";
 import type { CliRenderer } from "../platform/cliRenderer";
 
 export type BorderSide = "top" | "right" | "bottom" | "left";
@@ -151,6 +151,7 @@ export class Box extends EventEmitter {
   protected _title: string | undefined;
   protected _titleColor: RGBA | undefined;
   protected _titleAlignment: "left" | "center" | "right";
+  protected _sentBorderTitle = "";
   protected _children: Map<string, Box> = new Map();
   protected _childList: Box[] = [];
   protected _parent: Box | null = null;
@@ -564,17 +565,16 @@ export class Box extends EventEmitter {
     // Border via engine style (extra fields beyond TypeScript Style type)
     const hasBorder =
       this._border === true || (Array.isArray(this._border) && this._border.length > 0);
+    const borderTitle = hasBorder && this._borderStyle !== "none" ? (this._title ?? "") : "";
     if (hasBorder) {
       const borderColor = this._focused ? this._focusedBorderColor : this._borderColor;
       styleJson.border = this._borderStyle;
       styleJson.border_color = rgbaToEngineColor(borderColor);
-      if (this._title) {
-        styleJson.title = this._title;
-        styleJson.title_align = this._titleAlignment ?? "left";
-        if (this._titleColor) {
-          styleJson.title_color = rgbaToEngineColor(this._titleColor);
-        }
-      }
+      styleJson.text_align = borderTitle ? (this._titleAlignment ?? "left") : "left";
+    }
+    if (borderTitle !== this._sentBorderTitle) {
+      this._sentBorderTitle = borderTitle;
+      this._renderer.setText(this._nodeId, borderTitle);
     }
 
     // Opacity

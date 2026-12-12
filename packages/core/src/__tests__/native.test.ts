@@ -214,6 +214,7 @@ vi.mock("bettertui_bindings", () => {
     },
   };
 });
+
 import { CommandBuffer } from "../command";
 import {
   createEngine,

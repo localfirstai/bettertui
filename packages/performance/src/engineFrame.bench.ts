@@ -12,7 +12,7 @@
  * so `bettertui_engine.node` is loadable from `packages/core/dist/`.
  */
 
-import { type Command, CommandBuffer, type NapiEngine, createEngine } from "@bettertui/core";
+import { type Command, CommandBuffer, createEngine, type NapiEngine } from "@bettertui/core";
 import { bench, describe } from "vitest";
 
 function makeEngine(): NapiEngine {

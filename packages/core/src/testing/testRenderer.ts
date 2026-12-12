@@ -2,8 +2,8 @@ import type { CliRenderer, CliRendererOptions } from "../platform/cliRenderer";
 import { CliRenderer as CliRendererClass, createCliRenderer } from "../platform/cliRenderer";
 import { createMockKeys } from "./mockKeys";
 import { createMockMouse } from "./mockMouse";
-import { createTestStdin, createTestStdout } from "./testStreams";
 import type { TestStdin, TestStdout } from "./testStreams";
+import { createTestStdin, createTestStdout } from "./testStreams";
 
 export interface TestRendererOptions extends CliRendererOptions {
   width?: number;

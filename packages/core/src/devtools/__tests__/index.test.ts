@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   CapabilityInspector,
   CommandInspector,
+  createDevTools,
+  createExport,
+  createSummary,
   EventInspector,
+  exportToJson,
   FocusInspector,
   DevToolsLogger as Logger,
   PerformanceTracker,
@@ -10,10 +14,6 @@ import {
   SnapshotManager,
   DevToolsTimeline as Timeline,
   TreeInspector,
-  createDevTools,
-  createExport,
-  createSummary,
-  exportToJson,
 } from "../index";
 
 // ─── createDevTools ──────────────────────────────────────────────────────────

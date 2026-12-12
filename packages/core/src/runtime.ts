@@ -1,7 +1,7 @@
 import type { Command } from "./command";
 import { CommandBuffer } from "./command";
-import { SystemClock } from "./lib/clock";
 import type { Clock, TimerHandle } from "./lib/clock";
+import { SystemClock } from "./lib/clock";
 import type { NapiEngine } from "./platform/binding";
 import { detectCapabilities } from "./platform/binding";
 

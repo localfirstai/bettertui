@@ -2,7 +2,15 @@
   "name": "@bettertui/core",
   "version": "0.1.1",
   "description": "High-performance terminal UI framework powered by a Rust engine - framework-agnostic core (CommandBuffer, Runtime, tree reconciliation)",
-  "keywords": ["tui", "terminal", "terminal-ui", "cli", "rust", "napi", "reconciler"],
+  "keywords": [
+    "tui",
+    "terminal",
+    "terminal-ui",
+    "cli",
+    "rust",
+    "napi",
+    "reconciler"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/localfirstai/bettertui.git",
@@ -31,7 +39,9 @@
     "access": "public",
     "directory": "dist"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsdown && pnpm run build:native",
     "postbuild": "node ../../scripts/generateDistManifest.ts",
@@ -55,6 +65,7 @@
   },
   "devDependencies": {
     "@napi-rs/cli": "^3.0.0",
+    "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",

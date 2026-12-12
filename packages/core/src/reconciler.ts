@@ -1,4 +1,5 @@
 import type { Style } from "@bettertui/shared";
+import type { CommandBuffer, Instance, TextInstance } from "./command";
 import {
   appendChild,
   commitTextUpdate,
@@ -11,7 +12,6 @@ import {
   removeChild,
   resetAfterCommit,
 } from "./command";
-import type { CommandBuffer, Instance, TextInstance } from "./command";
 
 export function createReconciler(buffer: CommandBuffer): {
   createInstance: (type: string, props: Record<string, unknown>) => Instance;

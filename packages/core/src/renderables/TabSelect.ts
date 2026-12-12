@@ -4,7 +4,7 @@
 
 import type { KeyEvent } from "../lib/keyHandler";
 import { RenderableEvents, TabSelectEvents } from "../lib/renderableEvents";
-import { type ColorInput, type RGBA, parseColor } from "../lib/rgba";
+import { type ColorInput, parseColor, type RGBA } from "../lib/rgba";
 import type { CliRenderer } from "../platform/cliRenderer";
 import { Box, type BoxOptions } from "./Box";
 

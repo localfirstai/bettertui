@@ -46,7 +46,7 @@ jobs:
         with:
           workspaces: packages/core
       - name: Rust formatting
-        run: cargo fmt --all -- --check --manifest-path packages/core/Cargo.toml
+        run: cargo fmt --all --check --manifest-path packages/core/Cargo.toml
       - name: Clippy
         run: cargo clippy -p bettertui_engine --lib --manifest-path packages/core/Cargo.toml -- -D warnings
       - name: Build

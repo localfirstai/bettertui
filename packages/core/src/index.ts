@@ -23,183 +23,172 @@ export type {
   ThemeColors,
   ThemeSpacing,
 } from "@bettertui/shared";
-
-// Geometry types (core-only: not needed by framework adapters)
-export type { Point, Rect, Size } from "./geometry.types";
-
+// Animation utilities: easing, Tween, Spring, lerp helpers
+export * from "./animations";
+export type {
+  AudioGroup,
+  AudioPlaybackDevice,
+  AudioPlayOptions,
+  AudioSetupOptions,
+  AudioSound,
+  AudioStartOptions,
+  AudioStats,
+  AudioStreamAction,
+  AudioStreamErrorContext,
+  AudioStreamMetadata,
+  AudioStreamMetadataFormat,
+  AudioStreamReconnectEvent,
+  AudioStreamState,
+  AudioStreamStats,
+  AudioStreamUrlOptions,
+  AudioTapResult,
+  AudioVoice,
+} from "./audio";
+// Audio API (stub implementations; native playback requires native engine)
+export { Audio, AudioStream, AudioStreamError } from "./audio";
 // Command protocol, buffer, and tree operations
 export * from "./command";
-
-// Reconciler (wraps tree ops with command emission)
-export { createReconciler } from "./reconciler";
-
-// Command runtime (frame loop over CommandBuffer)
-export { CommandRuntime } from "./runtime";
-export type { CommandRuntimeOptions } from "./runtime";
-
-export { Renderable } from "./renderable";
-export type {
-  WidgetContext,
-  WidgetLifecycle,
-  ImperativeContext,
-} from "./renderable";
+// In-core debug tooling (moved from the retired @bettertui/devtools package).
+export * from "./devtools";
+// Geometry types (core-only: not needed by framework adapters)
+export type { Point, Rect, Size } from "./geometry.types";
+// Terminal graphics utilities: PixelBuffer, Canvas, color helpers
+// Note: Export specific items to avoid RGBA interface conflict (RGBA class exported from ./lib)
+export {
+  Canvas,
+  gradientH,
+  PixelBuffer,
+  parseHex,
+  RESET,
+  type RGB,
+  rgbBg,
+  rgbFg,
+} from "./graphics";
 
 // Keymap, clock, and validation utilities (includes styled text, RGBA, events, etc.)
 export * from "./lib";
 
 // Platform (native engine bridge, events, runtime)
 export * from "./platform";
-
-// Testing utilities (explicit re-exports to avoid conflicts)
-export {
-  createTestRenderer,
-  createTestRendererSync,
-  createMockKeys,
-  KeyCodes,
-  createMockMouse,
-  MouseButtons,
-  createTestStdin,
-  createTestStdout,
-  TestReadStream,
-  TestWriteStream,
-  createSpy,
-  createTerminalCapabilities,
-  createMinimalTerminalCapabilities,
-  createFullTerminalCapabilities,
-  createKittyTerminalCapabilities,
-  createITerm2TerminalCapabilities,
-  createMockNativeKeymap,
-  createTestKeymap,
-} from "./testing";
+// Reconciler (wraps tree ops with command emission)
+export { createReconciler } from "./reconciler";
 export type {
-  TestRendererOptions,
-  TestRenderer,
-  MockInput,
-  MockMouse,
-  TestRendererSetup,
-  TestKeyInput,
-  MockKeysOptions,
+  ImperativeContext,
+  WidgetContext,
+  WidgetLifecycle,
+} from "./renderable";
+export { Renderable } from "./renderable";
+export type { CommandRuntimeOptions } from "./runtime";
+// Command runtime (frame loop over CommandBuffer)
+export { CommandRuntime } from "./runtime";
+export type {
   KeyModifiers,
-  MousePosition,
-  MouseModifiers,
-  MouseEventType,
+  MockInput,
+  MockKeysOptions,
+  MockMouse,
   MouseEventOptions,
-  TestStdin,
-  TestStdout,
+  MouseEventType,
+  MouseModifiers,
+  MousePosition,
   Spy,
   TerminalCapabilitiesOptions,
   TestBinding,
+  TestKeyInput,
+  TestRenderer,
+  TestRendererOptions,
+  TestRendererSetup,
+  TestStdin,
+  TestStdout,
 } from "./testing";
-
-// Animation utilities: easing, Tween, Spring, lerp helpers
-export * from "./animations";
-
-// Terminal graphics utilities: PixelBuffer, Canvas, color helpers
-// Note: Export specific items to avoid RGBA interface conflict (RGBA class exported from ./lib)
+// Testing utilities (explicit re-exports to avoid conflicts)
 export {
-  type RGB,
-  parseHex,
-  rgbFg,
-  rgbBg,
-  RESET,
-  PixelBuffer,
-  Canvas,
-  gradientH,
-} from "./graphics";
-
-// In-core debug tooling (moved from the retired @bettertui/devtools package).
-export * from "./devtools";
-
-// Audio API (stub implementations; native playback requires native engine)
-export { Audio, AudioStream, AudioStreamError } from "./audio";
-export type {
-  AudioGroup,
-  AudioStreamAction,
-  AudioStreamErrorContext,
-  AudioStreamState,
-  AudioStreamStats,
-  AudioStreamMetadata,
-  AudioStreamMetadataFormat,
-  AudioStreamReconnectEvent,
-  AudioStreamUrlOptions,
-  AudioPlaybackDevice,
-  AudioSound,
-  AudioVoice,
-  AudioSetupOptions,
-  AudioStartOptions,
-  AudioPlayOptions,
-  AudioStats,
-  AudioTapResult,
-} from "./audio";
+  createFullTerminalCapabilities,
+  createITerm2TerminalCapabilities,
+  createKittyTerminalCapabilities,
+  createMinimalTerminalCapabilities,
+  createMockKeys,
+  createMockMouse,
+  createMockNativeKeymap,
+  createSpy,
+  createTerminalCapabilities,
+  createTestKeymap,
+  createTestRenderer,
+  createTestRendererSync,
+  createTestStdin,
+  createTestStdout,
+  KeyCodes,
+  MouseButtons,
+  TestReadStream,
+  TestWriteStream,
+} from "./testing";
 
 // ── Renderable widgets (high-level CliRenderer-backed UI components) ──────────
 
-export {
-  // Core renderables (standard naming)
-  Box,
-  Root,
-  Text,
-  Input,
-  Select,
-  ScrollBox,
-  ScrollBar,
-  Textarea,
-  ExtmarksControllerStub,
-  TabSelect,
-  Slider,
-  TextNode,
-  RootTextNode,
-  Screen,
-  ScreenEvents,
-  ASCIIFont,
-  FrameBuffer,
-  Code,
-  Diff,
-  Markdown,
-  TextTable,
-  LineNumber,
-  TimeToFirstDraw,
-} from "./renderables";
-
 export type {
-  BoxOptions,
+  ASCIIFontKind,
+  ASCIIFontOptions,
   BorderSide,
   BorderStyleKind,
-  TextOptions,
+  BoxOptions,
+  CanvasBodyOptions,
+  CanvasFooterOptions,
+  CanvasHeaderOptions,
+  CanvasOptions,
+  CodeOptions,
+  DiffOptions,
+  ExtmarksController,
+  FrameBufferLike,
+  FrameBufferOptions,
   InputOptions,
   InputRenderableOptions,
+  LineNumberOptions,
+  MarkdownOptions,
+  ScreenResizeEvent,
+  ScrollBarOptions,
+  ScrollBoxOptions,
   SelectOption,
   SelectOptions,
   SelectRenderableOptions,
-  ScrollBoxOptions,
-  ScrollBarOptions,
-  TextareaOptions,
-  ExtmarksController,
+  SliderOptions,
+  SliderRenderableOptions,
+  TableColumn,
   TabOption,
   TabSelectOptions,
   TabSelectRenderableOptions,
-  SliderOptions,
-  SliderRenderableOptions,
+  TextareaOptions,
   TextNodeOptions,
-  ASCIIFontKind,
-  ASCIIFontOptions,
-  FrameBufferOptions,
-  FrameBufferLike,
-  CodeOptions,
-  DiffOptions,
-  MarkdownOptions,
-  TableColumn,
-  TextTableOptions,
+  TextOptions,
   TextTableColumnFitter,
   TextTableColumnWidthMode,
   TextTableContent,
-  LineNumberOptions,
+  TextTableOptions,
   TimeToFirstDrawOptions,
-  CanvasOptions,
-  CanvasHeaderOptions,
-  CanvasFooterOptions,
-  CanvasBodyOptions,
-  ScreenResizeEvent,
+} from "./renderables";
+export {
+  ASCIIFont,
+  // Core renderables (standard naming)
+  Box,
+  Code,
+  Diff,
+  ExtmarksControllerStub,
+  FrameBuffer,
+  Input,
+  LineNumber,
+  Markdown,
+  Root,
+  RootTextNode,
+  Screen,
+  ScreenEvents,
+  ScrollBar,
+  ScrollBox,
+  Select,
+  Slider,
+  TabSelect,
+  Text,
+  Textarea,
+  TextNode,
+  TextTable,
+  TimeToFirstDraw,
 } from "./renderables";
 
 // ── Additional utility exports ─────────────────────────────────────────────────

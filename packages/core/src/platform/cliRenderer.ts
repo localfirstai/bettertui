@@ -907,4 +907,4 @@ function mapCapabilities(caps: TerminalCapabilities): {
   };
 }
 
-export { getVersion, detectCapabilities };
+export { detectCapabilities, getVersion };
