@@ -598,9 +598,10 @@ pub unsafe extern "C" fn ffi_engine_shutdown(handle: u64) {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ffi_engine_print_tree(handle: u64) -> *mut std::ffi::c_char {
-    ENGINES.lock().unwrap().get(handle).map_or(CString::new("").unwrap().into_raw(), |s| {
-        CString::new(s.engine.print_tree()).unwrap_or_default().into_raw()
-    })
+    ENGINES.lock().unwrap().get(handle).map_or_else(
+        || CString::new("").unwrap().into_raw(),
+        |s| CString::new(s.engine.print_tree()).unwrap_or_default().into_raw(),
+    )
 }
 
 #[unsafe(no_mangle)]
@@ -644,22 +645,26 @@ pub unsafe extern "C" fn ffi_engine_request_frame(handle: u64) {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ffi_engine_tree_summary(handle: u64) -> *mut std::ffi::c_char {
-    ENGINES.lock().unwrap().get(handle).map_or(CString::new("").unwrap().into_raw(), |s| {
-        CString::new(s.engine.tree_summary()).unwrap_or_default().into_raw()
-    })
+    ENGINES.lock().unwrap().get(handle).map_or_else(
+        || CString::new("").unwrap().into_raw(),
+        |s| CString::new(s.engine.tree_summary()).unwrap_or_default().into_raw(),
+    )
 }
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ffi_engine_should_render(handle: u64) -> *mut std::ffi::c_char {
-    ENGINES.lock().unwrap().get(handle).map_or(CString::new("idle").unwrap().into_raw(), |s| {
-        let status = match s.renderer.should_render() {
-            FrameStatus::Idle => "idle",
-            FrameStatus::Pending => "pending",
-            FrameStatus::Due => "due",
-            FrameStatus::Overdue => "overdue",
-        };
-        CString::new(status).unwrap().into_raw()
-    })
+    ENGINES.lock().unwrap().get(handle).map_or_else(
+        || CString::new("idle").unwrap().into_raw(),
+        |s| {
+            let status = match s.renderer.should_render() {
+                FrameStatus::Idle => "idle",
+                FrameStatus::Pending => "pending",
+                FrameStatus::Due => "due",
+                FrameStatus::Overdue => "overdue",
+            };
+            CString::new(status).unwrap().into_raw()
+        },
+    )
 }
 
 // ─── EventBus ────────────────────────────────────────────────────────────────
@@ -737,10 +742,13 @@ pub unsafe extern "C" fn ffi_event_bus_push_resize(
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ffi_event_bus_drain(handle: u64) -> *mut std::ffi::c_char {
-    EVENT_BUSES.lock().unwrap().get_mut(handle).map_or(CString::new("[]").unwrap().into_raw(), |bus| {
-        let events: Vec<serde_json::Value> = bus.drain().iter().map(event_to_json).collect();
-        json_string(&serde_json::Value::Array(events))
-    })
+    EVENT_BUSES.lock().unwrap().get_mut(handle).map_or_else(
+        || CString::new("[]").unwrap().into_raw(),
+        |bus| {
+            let events: Vec<serde_json::Value> = bus.drain().iter().map(event_to_json).collect();
+            json_string(&serde_json::Value::Array(events))
+        },
+    )
 }
 
 fn event_to_json(e: &crate::event_bus::Event) -> serde_json::Value {
@@ -884,10 +892,13 @@ pub unsafe extern "C" fn ffi_focus_manager_traverse(handle: u64, dir_ptr: *const
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ffi_focus_manager_focus_order(handle: u64) -> *mut std::ffi::c_char {
-    FOCUS_MANAGERS.lock().unwrap().get(handle).map_or(CString::new("[]").unwrap().into_raw(), |m| {
-        let order: Vec<u64> = m.tab_order().iter().copied().map(node_id_u64).collect();
-        json_string(&serde_json::json!(order))
-    })
+    FOCUS_MANAGERS.lock().unwrap().get(handle).map_or_else(
+        || CString::new("[]").unwrap().into_raw(),
+        |m| {
+            let order: Vec<u64> = m.tab_order().iter().copied().map(node_id_u64).collect();
+            json_string(&serde_json::json!(order))
+        },
+    )
 }
 
 #[unsafe(no_mangle)]
@@ -986,10 +997,13 @@ pub unsafe extern "C" fn ffi_text_engine_length(handle: u64) -> u32 {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ffi_text_engine_get_text(handle: u64) -> *mut std::ffi::c_char {
-    TEXT_ENGINES.lock().unwrap().get(handle).map_or(CString::new("").unwrap().into_raw(), |te| {
-        let lines: Vec<String> = (0..te.line_count()).filter_map(|i| te.line(i)).collect();
-        CString::new(lines.join("\n")).unwrap_or_default().into_raw()
-    })
+    TEXT_ENGINES.lock().unwrap().get(handle).map_or_else(
+        || CString::new("").unwrap().into_raw(),
+        |te| {
+            let lines: Vec<String> = (0..te.line_count()).filter_map(|i| te.line(i)).collect();
+            CString::new(lines.join("\n")).unwrap_or_default().into_raw()
+        },
+    )
 }
 
 #[unsafe(no_mangle)]
@@ -1153,15 +1167,18 @@ pub unsafe extern "C" fn ffi_scheduler_end_frame(handle: u64) {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ffi_scheduler_should_render(handle: u64) -> *mut std::ffi::c_char {
-    SCHEDULERS.lock().unwrap().get(handle).map_or(CString::new("idle").unwrap().into_raw(), |s| {
-        let status = match s.status() {
-            FrameStatus::Idle => "idle",
-            FrameStatus::Pending => "pending",
-            FrameStatus::Due => "due",
-            FrameStatus::Overdue => "overdue",
-        };
-        CString::new(status).unwrap().into_raw()
-    })
+    SCHEDULERS.lock().unwrap().get(handle).map_or_else(
+        || CString::new("idle").unwrap().into_raw(),
+        |s| {
+            let status = match s.status() {
+                FrameStatus::Idle => "idle",
+                FrameStatus::Pending => "pending",
+                FrameStatus::Due => "due",
+                FrameStatus::Overdue => "overdue",
+            };
+            CString::new(status).unwrap().into_raw()
+        },
+    )
 }
 
 #[unsafe(no_mangle)]
@@ -1284,32 +1301,36 @@ pub unsafe extern "C" fn ffi_keymap_set_mode(handle: u64, mode_ptr: *const u8, m
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ffi_keymap_current_mode(handle: u64) -> *mut std::ffi::c_char {
-    KEYMAPS.lock().unwrap().get(handle).map_or(CString::new("").unwrap().into_raw(), |km| {
-        CString::new(km.current_mode().unwrap_or("")).unwrap().into_raw()
-    })
+    KEYMAPS.lock().unwrap().get(handle).map_or_else(
+        || CString::new("").unwrap().into_raw(),
+        |km| CString::new(km.current_mode().unwrap_or("")).unwrap().into_raw(),
+    )
 }
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ffi_keymap_handle_key(handle: u64, key_ptr: *const u8, key_len: u32) -> *mut std::ffi::c_char {
-    KEYMAPS.lock().unwrap().get_mut(handle).map_or(CString::new("").unwrap().into_raw(), |km| {
-        let key_str = str_from_parts(key_ptr, key_len);
-        match KeyParser::parse_combo(key_str) {
-            Ok(combo) => {
-                let event = KeyEvent {
-                    key: combo.key,
-                    modifiers: combo.modifiers,
-                    target: NodeId::default(),
-                    default_prevented: false,
-                    phase: EventPhase::Target,
-                };
-                match km.handle_event(&event) {
-                    Some(cmd) => CString::new(cmd).unwrap().into_raw(),
-                    None => CString::new("").unwrap().into_raw(),
+    KEYMAPS.lock().unwrap().get_mut(handle).map_or_else(
+        || CString::new("").unwrap().into_raw(),
+        |km| {
+            let key_str = str_from_parts(key_ptr, key_len);
+            match KeyParser::parse_combo(key_str) {
+                Ok(combo) => {
+                    let event = KeyEvent {
+                        key: combo.key,
+                        modifiers: combo.modifiers,
+                        target: NodeId::default(),
+                        default_prevented: false,
+                        phase: EventPhase::Target,
+                    };
+                    match km.handle_event(&event) {
+                        Some(cmd) => CString::new(cmd).unwrap().into_raw(),
+                        None => CString::new("").unwrap().into_raw(),
+                    }
                 }
+                Err(_) => CString::new("").unwrap().into_raw(),
             }
-            Err(_) => CString::new("").unwrap().into_raw(),
-        }
-    })
+        },
+    )
 }
 
 #[unsafe(no_mangle)]
@@ -1350,10 +1371,13 @@ pub unsafe extern "C" fn ffi_keymap_chord_timeout_ms(handle: u64) -> u64 {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ffi_keymap_command_history(handle: u64) -> *mut std::ffi::c_char {
-    KEYMAPS.lock().unwrap().get(handle).map_or(CString::new("[]").unwrap().into_raw(), |km| {
-        let history: Vec<String> = km.command_history().to_vec();
-        json_string(&serde_json::json!(history))
-    })
+    KEYMAPS.lock().unwrap().get(handle).map_or_else(
+        || CString::new("[]").unwrap().into_raw(),
+        |km| {
+            let history: Vec<String> = km.command_history().to_vec();
+            json_string(&serde_json::json!(history))
+        },
+    )
 }
 
 #[unsafe(no_mangle)]
@@ -1365,23 +1389,26 @@ pub unsafe extern "C" fn ffi_keymap_clear_history(handle: u64) {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ffi_keymap_active_bindings(handle: u64) -> *mut std::ffi::c_char {
-    KEYMAPS.lock().unwrap().get(handle).map_or(CString::new("[]").unwrap().into_raw(), |km| {
-        let bindings: Vec<serde_json::Value> = km
-            .active_bindings()
-            .iter()
-            .map(|(b, layer)| {
-                serde_json::json!({
-                    "id": b.id,
-                    "keys": format!("{:?}", b.sequence),
-                    "command": b.command,
-                    "description": b.description,
-                    "enabled": b.enabled,
-                    "layer": layer,
+    KEYMAPS.lock().unwrap().get(handle).map_or_else(
+        || CString::new("[]").unwrap().into_raw(),
+        |km| {
+            let bindings: Vec<serde_json::Value> = km
+                .active_bindings()
+                .iter()
+                .map(|(b, layer)| {
+                    serde_json::json!({
+                        "id": b.id,
+                        "keys": format!("{:?}", b.sequence),
+                        "command": b.command,
+                        "description": b.description,
+                        "enabled": b.enabled,
+                        "layer": layer,
+                    })
                 })
-            })
-            .collect();
-        json_string(&serde_json::Value::Array(bindings))
-    })
+                .collect();
+            json_string(&serde_json::Value::Array(bindings))
+        },
+    )
 }
 
 #[unsafe(no_mangle)]
