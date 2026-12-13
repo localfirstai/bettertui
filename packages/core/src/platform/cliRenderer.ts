@@ -156,6 +156,7 @@ export class CliRenderer extends EventEmitter {
   private nodes: Map<number, { parent: number | null; children: number[] }> = new Map();
   private running = false;
   private paused = false;
+  private _destroyed = false;
   private _devtools: DevTools;
   private overlay: OverlayHost | null = null;
   private lastFrameTime = 0;
@@ -419,6 +420,8 @@ export class CliRenderer extends EventEmitter {
 
   /** Full cleanup: stop everything and destroy engine. */
   destroy(): void {
+    if (this._destroyed) return;
+    this._destroyed = true;
     this._onDestroy?.();
     this._stopFrameLoop();
     try {
@@ -748,6 +751,7 @@ export class CliRenderer extends EventEmitter {
   // ── Rendering ─────────────────────────────────────────────────────────────────
 
   render(): void {
+    if (this._destroyed) return;
     const start = performance.now();
     this.engine.beginFrame();
     const frame = this.engine.render();
@@ -756,6 +760,7 @@ export class CliRenderer extends EventEmitter {
   }
 
   renderFull(): void {
+    if (this._destroyed) return;
     const start = performance.now();
     this.engine.beginFrame();
     const frame = this.engine.renderFull();
@@ -907,4 +912,4 @@ function mapCapabilities(caps: TerminalCapabilities): {
   };
 }
 
-export { getVersion, detectCapabilities };
+export { detectCapabilities, getVersion };

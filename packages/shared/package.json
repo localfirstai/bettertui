@@ -2,7 +2,13 @@
   "name": "@bettertui/shared",
   "version": "0.1.1",
   "description": "Shared type definitions and protocols for the BetterTUI terminal UI framework",
-  "keywords": ["types", "tui", "terminal", "protocol", "definitions"],
+  "keywords": [
+    "types",
+    "tui",
+    "terminal",
+    "protocol",
+    "definitions"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/localfirstai/bettertui.git",
@@ -31,7 +37,9 @@
     "access": "public",
     "directory": "dist"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsdown",
     "postbuild": "node ../../scripts/generateDistManifest.ts",
@@ -42,14 +50,16 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run",
+    "test:types": "vitest run --typecheck --typecheck.only",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "clean": "rm -rf dist"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "@vitest/coverage-v8": "catalog:"
+    "vitest": "catalog:"
   }
 }

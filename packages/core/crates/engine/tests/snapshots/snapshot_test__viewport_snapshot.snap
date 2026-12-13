@@ -1,0 +1,24 @@
+---
+source: crates/engine/tests/snapshot_test.rs
+expression: "(vp, padded, offset)"
+---
+(
+    Viewport {
+        x: 0,
+        y: 0,
+        width: 80,
+        height: 24,
+    },
+    Viewport {
+        x: 0,
+        y: 0,
+        width: 90,
+        height: 34,
+    },
+    Viewport {
+        x: 10,
+        y: 5,
+        width: 80,
+        height: 24,
+    },
+)

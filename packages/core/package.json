@@ -2,7 +2,15 @@
   "name": "@bettertui/core",
   "version": "0.1.1",
   "description": "High-performance terminal UI framework powered by a Rust engine - framework-agnostic core (CommandBuffer, Runtime, tree reconciliation)",
-  "keywords": ["tui", "terminal", "terminal-ui", "cli", "rust", "napi", "reconciler"],
+  "keywords": [
+    "tui",
+    "terminal",
+    "terminal-ui",
+    "cli",
+    "rust",
+    "napi",
+    "reconciler"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/localfirstai/bettertui.git",
@@ -31,20 +39,23 @@
     "access": "public",
     "directory": "dist"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsdown && pnpm run build:native",
     "postbuild": "node ../../scripts/generateDistManifest.ts",
-    "build:native": "export PATH=\"$HOME/.cargo/bin:$PATH\"; napi build --manifest-path crates/engine/Cargo.toml --features napi --release --output-dir ./dist --dts ../crates/engine/index.d.ts && cp crates/engine/index.d.ts ./dist/",
-    "build:native:debug": "export PATH=\"$HOME/.cargo/bin:$PATH\"; napi build --manifest-path crates/engine/Cargo.toml --features napi --output-dir ./dist --dts ../crates/engine/index.d.ts && cp crates/engine/index.d.ts ./dist/",
+    "build:native": "node scripts/buildNativeLocal.ts --release",
+    "build:native:debug": "node scripts/buildNativeLocal.ts",
     "dev": "tsdown --watch",
-    "lint": "biome check src/",
-    "format": "biome format --write src/",
-    "format:check": "biome format src/",
+    "lint": "biome check src/ scripts/buildNativeLocal.ts",
+    "format": "biome format --write src/ scripts/buildNativeLocal.ts",
+    "format:check": "biome format src/ scripts/buildNativeLocal.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:unit": "vitest run",
-    "test:integration": "vitest run",
+    "test:unit": "vitest run --exclude src/__tests__/integration.test.ts --exclude src/__tests__/native.test.ts",
+    "test:integration": "vitest run src/__tests__/integration.test.ts src/__tests__/native.test.ts",
+    "test:types": "vitest run --typecheck --typecheck.only",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "release:rust": "export PATH=\"$HOME/.cargo/bin:$PATH\"; cargo publish --locked --manifest-path crates/engine/Cargo.toml",
@@ -55,6 +66,7 @@
   },
   "devDependencies": {
     "@napi-rs/cli": "^3.0.0",
+    "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",

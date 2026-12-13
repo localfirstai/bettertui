@@ -49,8 +49,8 @@ Cargo.lock
 packages/core/target/
 packages/core/crates/engine/*.node
 
-# Sanpshot
-*.snap
+# Unreviewed insta snapshots
+*.snap.new
 
 # Adhoc
 .plan

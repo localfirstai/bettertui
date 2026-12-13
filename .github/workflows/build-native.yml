@@ -12,13 +12,13 @@ permissions:
   contents: read
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   NODE_VERSION: 24.15.0
 
 jobs:
   build-darwin:
     name: Build macOS (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -32,18 +32,16 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.4.1
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -54,7 +52,8 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: packages/core
-          key: darwin-${{ matrix.arch }}
+          shared-key: darwin-${{ matrix.arch }}
+          cache-on-failure: true
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -72,15 +71,28 @@ jobs:
           set -e
           PACKAGE_NAME="@bettertui/core-darwin-${{ matrix.arch }}"
           NATIVE_DIR="packages/core/node_modules/${PACKAGE_NAME}"
-          
+
           echo "Checking for native package: ${PACKAGE_NAME}"
-          test -d "${NATIVE_DIR}" || (echo "❌ Native package directory not found!" && exit 1)
+          test -d "${NATIVE_DIR}" || (echo "Native package directory not found!" && exit 1)
           ls -la "${NATIVE_DIR}"
-          
+
           NODE_FILE=$(ls "${NATIVE_DIR}"/*.node 2>/dev/null | head -1)
-          test -f "${NODE_FILE}" || (echo "❌ .node binary not found!" && exit 1)
-          echo "✅ Found binary: ${NODE_FILE}"
+          test -f "${NODE_FILE}" || (echo ".node binary not found!" && exit 1)
+          echo "Found binary: ${NODE_FILE}"
           file "${NODE_FILE}"
+
+      - name: Smoke test native binary on host arch
+        if: matrix.arch == 'arm64'
+        run: |
+          node --input-type=module -e '
+            import { createRequire } from "node:module";
+            const req = createRequire(import.meta.url);
+            const addon = req("./packages/core/node_modules/@bettertui/core-darwin-arm64/bettertui_engine.darwin-arm64.node");
+            const engine = new addon.NativeEngine(40, 10);
+            if (engine.nodeCount() < 1) throw new Error("unexpected nodeCount");
+            engine.shutdown();
+            console.log("darwin-arm64 smoke ok:", addon.getVersion());
+          '
 
       - name: Package native binary
         run: |
@@ -91,11 +103,10 @@ jobs:
           cd "${NATIVE_DIR}"
           zip -r "../../artifacts/${PACKAGE_NAME}.zip" .
           cd ../..
-          echo "✅ Packaged ${PACKAGE_NAME}"
           ls -la "artifacts/${PACKAGE_NAME}.zip"
 
       - name: Upload native binary artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: native-darwin-${{ matrix.arch }}-${{ inputs.version }}
           path: artifacts/*.zip
@@ -105,6 +116,7 @@ jobs:
   build-linux-gnu:
     name: Build Linux glibc (${{ matrix.arch }})
     runs-on: ubuntu-22.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -116,18 +128,16 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.4.1
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -145,7 +155,8 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: packages/core
-          key: linux-gnu-${{ matrix.arch }}
+          shared-key: linux-gnu-${{ matrix.arch }}
+          cache-on-failure: true
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -163,15 +174,28 @@ jobs:
           set -e
           PACKAGE_NAME="@bettertui/core-linux-${{ matrix.arch }}-gnu"
           NATIVE_DIR="packages/core/node_modules/${PACKAGE_NAME}"
-          
+
           echo "Checking for native package: ${PACKAGE_NAME}"
-          test -d "${NATIVE_DIR}" || (echo "❌ Native package directory not found!" && exit 1)
+          test -d "${NATIVE_DIR}" || (echo "Native package directory not found!" && exit 1)
           ls -la "${NATIVE_DIR}"
-          
+
           NODE_FILE=$(ls "${NATIVE_DIR}"/*.node 2>/dev/null | head -1)
-          test -f "${NODE_FILE}" || (echo "❌ .node binary not found!" && exit 1)
-          echo "✅ Found binary: ${NODE_FILE}"
+          test -f "${NODE_FILE}" || (echo ".node binary not found!" && exit 1)
+          echo "Found binary: ${NODE_FILE}"
           file "${NODE_FILE}"
+
+      - name: Smoke test native binary on host arch
+        if: matrix.arch == 'x64'
+        run: |
+          node --input-type=module -e '
+            import { createRequire } from "node:module";
+            const req = createRequire(import.meta.url);
+            const addon = req("./packages/core/node_modules/@bettertui/core-linux-x64-gnu/bettertui_engine.linux-x64-gnu.node");
+            const engine = new addon.NativeEngine(40, 10);
+            if (engine.nodeCount() < 1) throw new Error("unexpected nodeCount");
+            engine.shutdown();
+            console.log("linux-x64-gnu smoke ok:", addon.getVersion());
+          '
 
       - name: Package native binary
         run: |
@@ -182,11 +206,10 @@ jobs:
           cd "${NATIVE_DIR}"
           zip -r "../../artifacts/${PACKAGE_NAME}.zip" .
           cd ../..
-          echo "✅ Packaged ${PACKAGE_NAME}"
           ls -la "artifacts/${PACKAGE_NAME}.zip"
 
       - name: Upload native binary artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: native-linux-${{ matrix.arch }}-gnu-${{ inputs.version }}
           path: artifacts/*.zip
@@ -196,6 +219,7 @@ jobs:
   build-linux-musl:
     name: Build Linux musl (${{ matrix.arch }})
     runs-on: ubuntu-22.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -207,18 +231,16 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.4.1
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -238,7 +260,8 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: packages/core
-          key: linux-musl-${{ matrix.arch }}
+          shared-key: linux-musl-${{ matrix.arch }}
+          cache-on-failure: true
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -256,14 +279,14 @@ jobs:
           set -e
           PACKAGE_NAME="@bettertui/core-linux-${{ matrix.arch }}-musl"
           NATIVE_DIR="packages/core/node_modules/${PACKAGE_NAME}"
-          
+
           echo "Checking for native package: ${PACKAGE_NAME}"
-          test -d "${NATIVE_DIR}" || (echo "❌ Native package directory not found!" && exit 1)
+          test -d "${NATIVE_DIR}" || (echo "Native package directory not found!" && exit 1)
           ls -la "${NATIVE_DIR}"
-          
+
           NODE_FILE=$(ls "${NATIVE_DIR}"/*.node 2>/dev/null | head -1)
-          test -f "${NODE_FILE}" || (echo "❌ .node binary not found!" && exit 1)
-          echo "✅ Found binary: ${NODE_FILE}"
+          test -f "${NODE_FILE}" || (echo ".node binary not found!" && exit 1)
+          echo "Found binary: ${NODE_FILE}"
           file "${NODE_FILE}"
 
       - name: Package native binary
@@ -275,11 +298,10 @@ jobs:
           cd "${NATIVE_DIR}"
           zip -r "../../artifacts/${PACKAGE_NAME}.zip" .
           cd ../..
-          echo "✅ Packaged ${PACKAGE_NAME}"
           ls -la "artifacts/${PACKAGE_NAME}.zip"
 
       - name: Upload native binary artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: native-linux-${{ matrix.arch }}-musl-${{ inputs.version }}
           path: artifacts/*.zip
@@ -289,6 +311,7 @@ jobs:
   build-windows:
     name: Build Windows (${{ matrix.arch }})
     runs-on: windows-2022
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -300,18 +323,16 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.4.1
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -322,7 +343,8 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: packages/core
-          key: windows-${{ matrix.arch }}
+          shared-key: windows-${{ matrix.arch }}
+          cache-on-failure: true
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -341,15 +363,29 @@ jobs:
           set -e
           PACKAGE_NAME="@bettertui/core-win32-${{ matrix.arch }}"
           NATIVE_DIR="packages/core/node_modules/${PACKAGE_NAME}"
-          
+
           echo "Checking for native package: ${PACKAGE_NAME}"
-          test -d "${NATIVE_DIR}" || (echo "❌ Native package directory not found!" && exit 1)
+          test -d "${NATIVE_DIR}" || (echo "Native package directory not found!" && exit 1)
           ls -la "${NATIVE_DIR}"
-          
+
           NODE_FILE=$(ls "${NATIVE_DIR}"/*.node 2>/dev/null | head -1)
-          test -f "${NODE_FILE}" || (echo "❌ .node binary not found!" && exit 1)
-          echo "✅ Found binary: ${NODE_FILE}"
+          test -f "${NODE_FILE}" || (echo ".node binary not found!" && exit 1)
+          echo "Found binary: ${NODE_FILE}"
           file "${NODE_FILE}" || true
+
+      - name: Smoke test native binary on host arch
+        if: matrix.arch == 'x64'
+        shell: bash
+        run: |
+          node --input-type=module -e '
+            import { createRequire } from "node:module";
+            const req = createRequire(import.meta.url);
+            const addon = req("./packages/core/node_modules/@bettertui/core-win32-x64/bettertui_engine.win32-x64.node");
+            const engine = new addon.NativeEngine(40, 10);
+            if (engine.nodeCount() < 1) throw new Error("unexpected nodeCount");
+            engine.shutdown();
+            console.log("win32-x64 smoke ok:", addon.getVersion());
+          '
 
       - name: Package native binary
         shell: bash
@@ -361,11 +397,10 @@ jobs:
           cd "${NATIVE_DIR}"
           7z a "../../artifacts/${PACKAGE_NAME}.zip" .
           cd ../..
-          echo "✅ Packaged ${PACKAGE_NAME}"
           ls -la "artifacts/${PACKAGE_NAME}.zip"
 
       - name: Upload native binary artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: native-win32-${{ matrix.arch }}-${{ inputs.version }}
           path: artifacts/*.zip
@@ -375,22 +410,21 @@ jobs:
   build-npm-packages:
     name: Build TypeScript Packages
     runs-on: ubuntu-22.04
+    timeout-minutes: 20
     needs: [build-darwin, build-linux-gnu, build-linux-musl, build-windows]
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.4.1
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -399,7 +433,7 @@ jobs:
         run: pnpm build
 
       - name: Download all native artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           path: artifacts
           pattern: native-*
@@ -409,7 +443,7 @@ jobs:
         run: |
           set -e
           mkdir -p packages/core/node_modules/@bettertui
-          
+
           for zip_file in artifacts/*.zip; do
             if [ -f "$zip_file" ]; then
               PACKAGE_NAME=$(basename "$zip_file" .zip)
@@ -418,15 +452,12 @@ jobs:
               unzip -q -o "$zip_file" -d "packages/core/node_modules/${PACKAGE_NAME}"
             fi
           done
-          
-          echo "✅ All native packages extracted"
+
           ls -la packages/core/node_modules/@bettertui/
 
       - name: Verify all 8 native packages
         run: |
           set -e
-          echo "Verifying all 8 native packages..."
-          
           expected_packages=(
             "@bettertui/core-darwin-x64"
             "@bettertui/core-darwin-arm64"
@@ -437,42 +468,38 @@ jobs:
             "@bettertui/core-win32-x64"
             "@bettertui/core-win32-arm64"
           )
-          
+
           for pkg in "${expected_packages[@]}"; do
             if [ ! -d "packages/core/node_modules/${pkg}" ]; then
-              echo "❌ Missing: ${pkg}"
+              echo "Missing: ${pkg}"
               exit 1
             fi
-            echo "✅ Found: ${pkg}"
+            echo "Found: ${pkg}"
           done
-          
-          echo ""
-          echo "✅ All 8 native packages verified!"
 
       - name: Package npm packages
         run: |
           set -e
           mkdir -p artifacts/npm-packages
-          
+
           cp -r packages/core/dist artifacts/npm-packages/core-dist
-          test -f artifacts/npm-packages/core-dist/package.json || (echo "❌ core dist/package.json missing!" && exit 1)
-          
+          test -f artifacts/npm-packages/core-dist/package.json || (echo "core dist/package.json missing!" && exit 1)
+
           cp -r packages/shared/dist artifacts/npm-packages/shared-dist
-          test -f artifacts/npm-packages/shared-dist/package.json || (echo "❌ shared dist/package.json missing!" && exit 1)
-          
+          test -f artifacts/npm-packages/shared-dist/package.json || (echo "shared dist/package.json missing!" && exit 1)
+
           cp -r packages/react/dist artifacts/npm-packages/react-dist
-          test -f artifacts/npm-packages/react-dist/package.json || (echo "❌ react dist/package.json missing!" && exit 1)
-          
+          test -f artifacts/npm-packages/react-dist/package.json || (echo "react dist/package.json missing!" && exit 1)
+
           mkdir -p artifacts/npm-packages/core-native-packages
           cp -r packages/core/node_modules/@bettertui/core-* artifacts/npm-packages/core-native-packages/
-          
+
           cd artifacts
           zip -r npm-packages.zip npm-packages/
-          test -f npm-packages.zip || (echo "❌ Failed to create npm-packages zip" && exit 1)
-          echo "✅ npm packages packaged successfully"
+          test -f npm-packages.zip || (echo "Failed to create npm-packages zip" && exit 1)
 
       - name: Upload npm packages artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: npm-packages-${{ inputs.version }}
           path: artifacts/npm-packages.zip

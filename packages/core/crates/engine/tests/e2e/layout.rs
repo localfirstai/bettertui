@@ -1,5 +1,7 @@
+use std::io::Read;
 use std::path::PathBuf;
-use std::time::Duration;
+use std::sync::mpsc::{self, RecvTimeoutError};
+use std::time::{Duration, Instant};
 
 use bettertui_engine::pty::{PtyConfig, PtyProcess, PtySize};
 
@@ -14,21 +16,44 @@ fn run_scenario(scenario: &str) -> Vec<u8> {
     let config =
         PtyConfig::new(binary.to_str().unwrap()).with_args(vec![scenario.to_string()]).with_size(PtySize::new(80, 24));
     let mut process = PtyProcess::spawn(config).expect("failed to spawn layout_e2e PTY process");
+    let mut reader = process.take_reader().expect("pty reader available");
+
+    let (tx, rx) = mpsc::channel();
+    let reader_thread = std::thread::spawn(move || {
+        let mut buf = [0u8; 4096];
+        loop {
+            match reader.read(&mut buf) {
+                Ok(0) | Err(_) => break,
+                Ok(n) => {
+                    if tx.send(buf[..n].to_vec()).is_err() {
+                        break;
+                    }
+                }
+            }
+        }
+    });
+
+    let _ = process.wait();
 
     let mut output = Vec::new();
-    let mut buf = [0u8; 4096];
-    let start = std::time::Instant::now();
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let mut idle_window = Duration::from_millis(250);
     loop {
-        if start.elapsed() > Duration::from_secs(5) {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
             break;
         }
-        match process.read(&mut buf) {
-            Ok(0) => break,
-            Ok(n) => output.extend_from_slice(&buf[..n]),
-            Err(_) => break,
+        match rx.recv_timeout(remaining.min(idle_window)) {
+            Ok(chunk) => {
+                output.extend_from_slice(&chunk);
+                idle_window = Duration::from_millis(100);
+            }
+            Err(RecvTimeoutError::Timeout | RecvTimeoutError::Disconnected) => break,
         }
     }
-    process.kill().ok();
+
+    let _ = process.kill();
+    let _ = reader_thread.join();
     output
 }
 
@@ -53,7 +78,6 @@ fn e2e_layout_flex_row() {
     let contents = screen.contents();
     assert!(contents.contains("Left"), "flex-row: should contain Left, got:\n{contents}");
     assert!(contents.contains("Right"), "flex-row: should contain Right, got:\n{contents}");
-    // Left and Right should be on same line (row layout)
     let all: Vec<String> = screen.rows(0, 80).collect();
     assert!(
         all[0].contains("Left") && all[0].contains("Right"),
@@ -65,7 +89,6 @@ fn e2e_layout_flex_row() {
 #[test]
 fn e2e_layout_flex_column() {
     let screen = parse_scenario("flex-column");
-    // rows(start_col, width) iterates ALL rows with column subset
     let all: Vec<String> = screen.rows(0, 80).collect();
     assert!(all.len() > 1, "flex-column: expected at least 2 rows, got {}", all.len());
     assert!(all[0].contains("Top"), "flex-column: row 0 should contain Top, got:\n{}", all[0]);
@@ -79,7 +102,6 @@ fn e2e_layout_styled_text() {
     assert!(contents.contains("Red"), "styled: should contain Red, got:\n{contents}");
     assert!(contents.contains("Green"), "styled: should contain Green, got:\n{contents}");
     assert!(contents.contains("Blue"), "styled: should contain Blue, got:\n{contents}");
-    // Each word's first cell should have the correct color
     let red_col = contents.find("Red").unwrap_or(0) as u16;
     let green_col = contents.find("Green").unwrap_or(0) as u16;
     let blue_col = contents.find("Blue").unwrap_or(0) as u16;
@@ -110,10 +132,8 @@ fn e2e_layout_styled_text() {
 #[test]
 fn e2e_layout_nested_padding() {
     let screen = parse_scenario("nested");
-    // rows() first arg is start COLUMN, not row. Collect all rows instead.
     let all: Vec<String> = screen.rows(0, 80).collect();
     assert!(all.len() > 2, "nested: expected at least 3 rows, got {}", all.len());
-    // Padding: top=2, left=5 means text starts at row 2 (0-based), col 5
     assert!(
         all[2].contains("Indented"),
         "nested: row 2 should contain Indented (after top=2 padding), got:\n{}",
@@ -128,7 +148,6 @@ fn e2e_layout_nested_padding() {
 fn e2e_layout_empty_frame() {
     let screen = parse_scenario("empty");
     let contents = screen.contents();
-    // Empty tree should produce blank output (no text)
     let trimmed = contents.trim();
     assert!(trimmed.is_empty(), "empty: should be blank, got:\n{contents}");
 }

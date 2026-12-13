@@ -1,12 +1,14 @@
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+
 /**
  * The 18 active examples registered in `src/index.ts` (Components +
- * Layout & Composition sections). Each entry pairs the shell command that
- * boots the example standalone under Bun with a stable on-screen marker.
+ * Layout & Composition sections). Each entry pairs the example module path
+ * with a stable on-screen marker.
  *
  * Markers must be rendered `Text` content near the top of the screen —
  * border titles and ASCII-art titles are not reliably matchable.
  */
-
 export interface VanillaExample {
   /** Short id used in test names. */
   id: string;
@@ -15,6 +17,9 @@ export interface VanillaExample {
   /** Marker text the example must render at the top of the screen. */
   marker: string;
 }
+
+const require = createRequire(import.meta.url);
+const TSX_ESM = pathToFileURL(require.resolve("tsx/esm")).href;
 
 export const VANILLA_EXAMPLES: readonly VanillaExample[] = [
   {
@@ -109,12 +114,17 @@ export const VANILLA_EXAMPLES: readonly VanillaExample[] = [
   },
 ];
 
-/** Shell command that boots an example standalone under Bun. */
-export function bunCommand(modulePath: string): string {
-  return `bun ${modulePath}`;
+/** Program argv that boots an example standalone under Bun. */
+export function bunProgram(modulePath: string): string[] {
+  return ["bun", modulePath];
 }
 
-/** Shell command that boots an example through the Bun-free tsx runner. */
-export function runnerCommand(modulePath: string): string {
-  return `./node_modules/.bin/tsx scripts/e2e-run.ts ${modulePath}`;
+/** Program argv that boots an example through the Bun-free tsx runner. */
+export function runnerProgram(modulePath: string): string[] {
+  return [process.execPath, "--import", TSX_ESM, "scripts/e2e-run.ts", modulePath];
+}
+
+/** Program argv that boots the interactive vanilla launcher via tsx. */
+export function launcherProgram(): string[] {
+  return [process.execPath, "--import", TSX_ESM, "src/index.ts"];
 }

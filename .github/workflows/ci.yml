@@ -5,86 +5,201 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: "0"
 
 jobs:
-  typescript:
-    name: TypeScript (Biome, typecheck, build)
+  build-native-ci:
+    name: Build native engine (Linux x64)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
         with:
-          version: 12.4.1
-      - uses: actions/setup-node@v4
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/core
+          shared-key: core-native-release
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: pnpm install --frozen-lockfile
+      - name: Build native addon
+        run: pnpm --filter @bettertui/core build:native
+      - name: Smoke test native addon load
+        run: |
+          node --input-type=module -e '
+            import { createRequire } from "node:module";
+            const req = createRequire(import.meta.url);
+            const addon = req("./packages/core/dist/bettertui_engine.node");
+            const engine = new addon.NativeEngine(40, 10);
+            if (engine.nodeCount() < 1) throw new Error("unexpected nodeCount");
+            engine.shutdown();
+            console.log("native addon ok, version:", addon.getVersion());
+          '
+      - name: Upload native addon artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: core-native-linux-x64
+          path: |
+            packages/core/dist/bettertui_engine.node
+            packages/core/dist/index.d.ts
+            packages/core/crates/engine/index.d.ts
+          if-no-files-found: error
+          retention-days: 1
+
+  typescript:
+    name: TypeScript (Biome, typecheck, tests, build)
+    needs: [build-native-ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BETTERTUI_SKIP_NATIVE_BUILD: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Biome
-        run: pnpm lint
+      - name: Download prebuilt native addon
+        uses: actions/download-artifact@v7
+        with:
+          name: core-native-linux-x64
+          path: packages/core
       - name: Format check
         run: pnpm format:check
-      - name: Typecheck
-        run: pnpm typecheck
-      - name: Test
-        run: pnpm test
       - name: Build
         run: pnpm build
+      - name: Type tests
+        run: pnpm test:types
+      - name: Unit & integration tests
+        run: pnpm test
+      - name: Script tests
+        run: pnpm exec vitest run --project scripts
+      - name: Biome lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Upload Vitest JUnit reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: vitest-junit-reports
+          path: packages/**/coverage/junit.xml
+          if-no-files-found: ignore
+          retention-days: 7
 
   rust:
-    name: Rust (fmt, clippy, build)
+    name: Rust (fmt, clippy, feature checks, build)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: packages/core
+          shared-key: core-rust-check
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Rust formatting
-        run: cargo fmt --all -- --check --manifest-path packages/core/Cargo.toml
-      - name: Clippy
-        run: cargo clippy -p bettertui_engine --lib --manifest-path packages/core/Cargo.toml -- -D warnings
+        run: cargo fmt --all --check --manifest-path packages/core/Cargo.toml
+      - name: Clippy (all targets)
+        run: cargo clippy --all-targets --manifest-path packages/core/Cargo.toml -- -D warnings
+      - name: Clippy (napi feature)
+        run: cargo clippy --all-targets --features napi --manifest-path packages/core/Cargo.toml -- -D warnings
+      - name: Check (--no-default-features)
+        run: cargo check --no-default-features -p bettertui_engine --manifest-path packages/core/Cargo.toml
       - name: Build
         run: cargo build --manifest-path packages/core/Cargo.toml
 
   rust-tests:
-    name: Rust tests
+    name: Rust tests (nextest + doctests)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      INSTA_UPDATE: "no"
+      PROPTEST_CASES: "256"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: packages/core
-      - name: Cargo test (workspace)
-        run: cargo test --workspace --manifest-path packages/core/Cargo.toml
+          shared-key: core-rust-tests
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Cargo nextest (workspace)
+        run: cargo nextest run --workspace --profile ci --manifest-path packages/core/Cargo.toml
+      - name: Cargo doctests
+        run: cargo test --doc --workspace --manifest-path packages/core/Cargo.toml
+      - name: Upload nextest JUnit report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: rust-core-junit
+          path: packages/core/target/nextest/ci/junit.xml
+          if-no-files-found: ignore
+          retention-days: 7
+
+  miri:
+    name: Rust Miri (FFI undefined-behavior check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: miri
+      - name: Setup Miri
+        run: cargo miri setup
+      - name: Miri FFI tests
+        env:
+          MIRIFLAGS: "-Zmiri-disable-isolation -Zmiri-backtrace=full"
+        run: cargo miri test --manifest-path packages/core/Cargo.toml --test ffi
 
   e2e:
     name: E2E (examples TUI, real PTY)
+    needs: [build-native-ci]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BETTERTUI_SKIP_NATIVE_BUILD: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 12.4.1
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: pnpm
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: packages/core
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
       - run: pnpm install --frozen-lockfile
-      - name: Build dependencies (core + react)
+      - name: Download prebuilt native addon
+        uses: actions/download-artifact@v7
+        with:
+          name: core-native-linux-x64
+          path: packages/core
+      - name: Build dependencies (core + react + examples)
         run: pnpm turbo run build --filter=@bettertui/examples --filter=@bettertui/examples-react
       - name: Vanilla examples e2e (bun boot + tsx runner parity + interactions)
         run: pnpm turbo run test:e2e --filter=@bettertui/examples
@@ -92,50 +207,111 @@ jobs:
         run: pnpm turbo run test:e2e --filter=@bettertui/examples-react
       - name: Upload e2e artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: e2e-artifacts
           path: |
             packages/examples/vanilla-ts/logs/e2e
             packages/examples/react/logs/e2e
           if-no-files-found: ignore
+          retention-days: 7
+      - name: Upload e2e JUnit reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: e2e-junit-reports
+          path: |
+            packages/examples/vanilla-ts/logs/e2e/junit.xml
+            packages/examples/react/logs/e2e/junit.xml
+          if-no-files-found: ignore
+          retention-days: 7
 
   rust-examples:
     name: Rust examples (unit + PTY e2e)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
             packages/core
             packages/examples/rust
+          shared-key: rust-examples-release
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Rust formatting
         run: cargo fmt --all --check --manifest-path packages/examples/rust/Cargo.toml
       - name: Clippy
         run: cargo clippy --all-targets --manifest-path packages/examples/rust/Cargo.toml -- -D warnings
-      - name: Unit + e2e tests (release binaries)
-        run: cargo test --release --manifest-path packages/examples/rust/Cargo.toml
+      - name: Unit + e2e tests (nextest release binaries)
+        run: cargo nextest run --release --profile ci --manifest-path packages/examples/rust/Cargo.toml
       - name: Upload e2e artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: rust-examples-e2e-artifacts
           path: packages/examples/rust/logs/e2e
           if-no-files-found: ignore
+          retention-days: 7
+      - name: Upload nextest JUnit report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: rust-examples-junit
+          path: packages/examples/rust/target/nextest/ci/junit.xml
+          if-no-files-found: ignore
+          retention-days: 7
+
+  cross-platform:
+    name: Cross-platform smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest]
+    env:
+      INSTA_UPDATE: "no"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/core
+          shared-key: core-xplat-${{ matrix.os }}
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: pnpm install --frozen-lockfile
+      - name: Rust unit tests (nextest)
+        run: cargo nextest run --lib --profile ci --manifest-path packages/core/Cargo.toml
+      - name: Build @bettertui/core (TS + native addon)
+        run: pnpm turbo run build --filter=@bettertui/core
+      - name: Core native integration tests
+        run: pnpm --filter @bettertui/core test:integration
 
   docs:
     name: Docs (link check)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 12.4.1
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: pnpm

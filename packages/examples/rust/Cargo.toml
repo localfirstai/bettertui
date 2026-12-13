@@ -28,4 +28,3 @@ bitflags = "2"
 [dev-dependencies]
 vt100 = "0.16"
 portable-pty = "0.8"
-libc = "0.2"

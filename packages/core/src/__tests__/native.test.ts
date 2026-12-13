@@ -1,219 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("bettertui_bindings", () => {
-  return {
-    NapiEngine: class {
-      processCommands() {
-        return JSON.stringify({ success: 1, errors: [], idMappings: [] });
-      }
-      render() {
-        return { outputData: new Uint8Array(0), width: 80, height: 24, dirtyRegionCount: 0 };
-      }
-      renderFull() {
-        return { outputData: new Uint8Array(0), width: 80, height: 24, dirtyRegionCount: 0 };
-      }
-      resize() {}
-      beginFrame() {}
-      commitFrame() {}
-      nodeCount() {
-        return 0;
-      }
-      frameCount() {
-        return "0";
-      }
-      treeSummary() {
-        return "";
-      }
-      printTree() {
-        return "";
-      }
-      validate() {
-        return true;
-      }
-      root() {
-        return "0";
-      }
-      generation() {
-        return "0";
-      }
-      createNode() {
-        return 0;
-      }
-      appendChild() {
-        return true;
-      }
-      removeNode() {}
-      setText() {}
-      shutdown() {}
-      dimensions() {
-        return [80, 24];
-      }
-      shouldRender() {
-        return "";
-      }
-      requestFrame() {}
-    },
-    NapiEventBus: class {
-      pushKey() {}
-      pushMouse() {}
-      pushMouseMotion() {}
-      pushPaste() {}
-      pushResize() {}
-      drain() {
-        return "[]";
-      }
-      len() {
-        return 0;
-      }
-      isEmpty() {
-        return true;
-      }
-      clear() {}
-    },
-    NapiFocusManager: class {
-      focus() {
-        return true;
-      }
-      blur() {
-        return true;
-      }
-      blurCurrent() {
-        return true;
-      }
-      focused() {
-        return 0;
-      }
-      focusedInScope() {
-        return null;
-      }
-      traverse() {
-        return 0;
-      }
-      setScope() {}
-      clearScope() {}
-      scopeId() {
-        return null;
-      }
-      focusOrder() {
-        return [];
-      }
-      isFocused() {
-        return false;
-      }
-    },
-    NapiTextEngine: class {
-      insertText() {}
-      deleteCharBackward() {}
-      deleteCharForward() {}
-      deleteWordBackward() {}
-      deleteWordForward() {}
-      deleteLineBackward() {}
-      deleteLineForward() {}
-      cursorLeft() {}
-      cursorRight() {}
-      cursorUp() {}
-      cursorDown() {}
-      cursorLineStart() {}
-      cursorLineEnd() {}
-      cursorPosition() {
-        return 0;
-      }
-      setCursorPosition() {}
-      text() {
-        return "";
-      }
-      insertAt() {}
-      deleteAt() {
-        return "";
-      }
-      charAt() {
-        return "";
-      }
-      substring() {
-        return "";
-      }
-      find() {
-        return [];
-      }
-      replaceAll() {
-        return 0;
-      }
-      undo() {
-        return true;
-      }
-      redo() {
-        return true;
-      }
-      canUndo() {
-        return false;
-      }
-      canRedo() {
-        return false;
-      }
-      clear() {}
-      length() {
-        return 0;
-      }
-      isEmpty() {
-        return true;
-      }
-      lines() {
-        return [];
-      }
-      lineCount() {
-        return 0;
-      }
-    },
-    NapiScheduler: class {
-      beginFrame() {
-        return true;
-      }
-      endFrame() {}
-      requestFrame() {}
-      frameCount() {
-        return "0";
-      }
-      droppedFrames() {
-        return "0";
-      }
-      fps() {
-        return "60";
-      }
-      frameBudgetMs() {
-        return "16";
-      }
-      isIdle() {
-        return true;
-      }
-    },
-    detectCapabilities() {
-      return JSON.stringify({
-        terminalSize: { columns: 80, rows: 24 },
-        pixelSize: null,
-        brand: "test",
-        trueColor: true,
-        mouse: true,
-        bracketedPaste: false,
-        sync: false,
-        sgrPixel: false,
-        kittyKeyboard: false,
-        csi_u: false,
-        focusEvents: false,
-        osc8: false,
-        underlineColor: false,
-        strikethrough: false,
-        cursorStyle: false,
-        alternateScroll: false,
-        hyperlinks: false,
-        inlineImages: false,
-        sixel: false,
-      });
-    },
-    getVersion() {
-      return "0.0.0-test";
-    },
-  };
-});
 import { CommandBuffer } from "../command";
 import {
   createEngine,
@@ -490,22 +275,26 @@ describe("createEventLoop", () => {
   });
 });
 
-describe.skip("native factory functions", () => {
-  it("createEngine returns an engine instance", () => {
+describe("native factory functions", () => {
+  it("createEngine returns a working native engine instance", () => {
     const engine = createEngine(80, 24);
     expect(engine).toBeDefined();
     expect(typeof engine.processCommands).toBe("function");
+    expect(engine.nodeCount()).toBeGreaterThanOrEqual(1);
+    engine.shutdown();
   });
 
   it("createEngine works without dimensions", () => {
     const engine = createEngine();
     expect(engine).toBeDefined();
+    engine.shutdown();
   });
 
   it("createEventBus returns an event bus", () => {
     const bus = createEventBus();
     expect(bus).toBeDefined();
     expect(typeof bus.drain).toBe("function");
+    expect(bus.isEmpty()).toBe(true);
   });
 
   it("createFocusManager returns a focus manager", () => {
@@ -514,10 +303,12 @@ describe.skip("native factory functions", () => {
     expect(typeof fm.focus).toBe("function");
   });
 
-  it("createTextEngine returns a text engine", () => {
+  it("createTextEngine returns a text engine that edits text", () => {
     const te = createTextEngine();
     expect(te).toBeDefined();
     expect(typeof te.insertStr).toBe("function");
+    te.insertStr("hello");
+    expect(te.getText()).toBe("hello");
   });
 
   it("createScheduler returns a scheduler", () => {
@@ -532,8 +323,9 @@ describe.skip("native factory functions", () => {
     expect(typeof caps).toBe("object");
   });
 
-  it("getVersion returns version string", () => {
+  it("getVersion returns non-empty version string", () => {
     const version = getVersion();
     expect(typeof version).toBe("string");
+    expect(version.length).toBeGreaterThan(0);
   });
 });

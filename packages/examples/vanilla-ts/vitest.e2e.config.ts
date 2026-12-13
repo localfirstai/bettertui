@@ -1,10 +1,11 @@
 import { defineConfig } from "vitest/config";
 
+const isCI = process.env.CI === "true" || process.env.GITHUB_ACTIONS === "true";
+
 /**
- * E2E config for the black-box TUI suites under `e2e/`. Deliberately separate
- * from the unit config: these tests drive real PTYs, boot every example and
- * take minutes, so they never run as part of `vitest run` (unit) and are
- * always executed serially.
+ * E2E config for the black-box TUI suites under `e2e/`. Separate from the unit
+ * config: these tests drive real PTYs via `@microsoft/tui-test` using isolated
+ * ephemeral sessions across bounded fork workers.
  */
 export default defineConfig({
   test: {
@@ -14,8 +15,13 @@ export default defineConfig({
     globalSetup: ["e2e/pruneArtifacts.ts"],
     testTimeout: 120_000,
     hookTimeout: 60_000,
-    fileParallelism: false,
+    retry: isCI ? 1 : 0,
     pool: "forks",
+    fileParallelism: true,
+    maxWorkers: 2,
     sequence: { concurrent: false },
+    reporters: isCI
+      ? ["default", "github-actions", ["junit", { outputFile: "logs/e2e/junit.xml" }]]
+      : ["default"],
   },
 });

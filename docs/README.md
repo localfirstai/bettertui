@@ -59,5 +59,5 @@ Welcome to the canonical BetterTUI documentation.
 
 - [README](../README.md)
 - [CONTRIBUTING](../CONTRIBUTING.md)
-- [Roadmap](../ROADMAP.md)
+- [Roadmap](ROADMAP.md)
 - [CHANGELOG](../CHANGELOG.md)

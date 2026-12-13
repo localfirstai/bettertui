@@ -1,5 +1,5 @@
 import { defineProject, mergeConfig } from "vitest/config";
-import configShared from "../../../vitest.shared";
+import configShared from "../../../vitest.shared.ts";
 
 export default mergeConfig(
   configShared,
@@ -7,9 +7,11 @@ export default mergeConfig(
     test: {
       name: "examples-react",
     },
-    esbuild: {
-      jsx: "automatic",
-      jsxImportSource: "@bettertui/react",
+    oxc: {
+      jsx: {
+        runtime: "automatic",
+        importSource: "@bettertui/react",
+      },
     },
   }),
 );

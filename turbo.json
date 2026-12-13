@@ -2,11 +2,15 @@
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
   "concurrency": "20",
+  "globalDependencies": ["vitest.shared.ts", "tsconfig.json", "biome.json"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["src/**", "package.json", "tsconfig.json", "tsdown.config.ts"],
       "outputs": ["dist/**"]
+    },
+    "build:native": {
+      "outputs": ["dist/*.node", "dist/index.d.ts"]
     },
     "start": {
       "dependsOn": ["^build"],
@@ -27,14 +31,24 @@
       "cache": false
     },
     "test": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "inputs": ["src/**", "package.json", "tsconfig.json", "vitest.config.ts"],
+      "outputs": [],
+      "passThroughEnv": ["CI", "GITHUB_ACTIONS"]
     },
     "test:unit": {
       "dependsOn": ["^build"],
       "inputs": ["src/**", "package.json", "tsconfig.json", "vitest.config.ts"],
-      "outputs": []
+      "outputs": [],
+      "passThroughEnv": ["CI", "GITHUB_ACTIONS"]
     },
     "test:integration": {
+      "dependsOn": ["^build"],
+      "inputs": ["src/**", "package.json", "tsconfig.json", "vitest.config.ts"],
+      "outputs": [],
+      "passThroughEnv": ["CI", "GITHUB_ACTIONS"]
+    },
+    "test:types": {
       "dependsOn": ["^build"],
       "inputs": ["src/**", "package.json", "tsconfig.json", "vitest.config.ts"],
       "outputs": []
@@ -51,12 +65,16 @@
         "vitest.config.ts",
         "vitest.e2e.config.ts"
       ],
-      "outputs": []
+      "outputs": [],
+      "env": ["TUI_TEST_BACKEND"],
+      "passThroughEnv": ["CI", "GITHUB_ACTIONS"]
     },
     "test:coverage": {
       "dependsOn": ["^build"],
       "inputs": ["src/**", "package.json", "tsconfig.json", "vitest.config.ts"],
-      "outputs": ["coverage/**"]
+      "outputs": ["coverage/**"],
+      "env": ["VITEST_BLOB_REPORT"],
+      "passThroughEnv": ["CI", "GITHUB_ACTIONS"]
     },
     "test:watch": {
       "cache": false,
@@ -68,7 +86,7 @@
       "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": ["^build"]
     },
     "clean": {
       "cache": false
