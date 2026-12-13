@@ -229,7 +229,7 @@ impl NativeEngine {
     pub fn new(width: u32, height: u32) -> Self {
         let state = EngineState {
             engine: Engine::new(),
-            renderer: Renderer::new(width.max(1).min(9999) as u16, height.max(1).min(9999) as u16),
+            renderer: Renderer::new(width.clamp(1, 9999) as u16, height.clamp(1, 9999) as u16),
             id_map: HashMap::new(),
         };
         Self { state: Mutex::new(state) }
@@ -377,7 +377,7 @@ impl NativeEngine {
     #[napi]
     pub fn resize(&self, width: u32, height: u32) {
         if let Ok(mut state) = self.state.lock() {
-            state.renderer.resize(width.max(1).min(9999) as u16, height.max(1).min(9999) as u16);
+            state.renderer.resize(width.clamp(1, 9999) as u16, height.clamp(1, 9999) as u16);
         }
     }
 
@@ -398,7 +398,7 @@ impl NativeEngine {
 
     #[napi]
     pub fn validate(&self) -> bool {
-        self.state.lock().map_or(false, |s| s.engine.validate().is_ok())
+        self.state.lock().is_ok_and(|s| s.engine.validate().is_ok())
     }
 
     #[napi]
@@ -418,10 +418,10 @@ impl NativeEngine {
 
     #[napi]
     pub fn set_style(&self, id: i64, style_json: String) {
-        if let Ok(mut state) = self.state.lock() {
-            if let Ok(style) = serde_json::from_str::<StyleJson>(&style_json) {
-                state.engine.set_style(node_id(id as u64), style.into_style());
-            }
+        if let Ok(mut state) = self.state.lock()
+            && let Ok(style) = serde_json::from_str::<StyleJson>(&style_json)
+        {
+            state.engine.set_style(node_id(id as u64), style.into_style());
         }
     }
 
@@ -544,7 +544,7 @@ impl NativeEngine {
 
     #[napi]
     pub fn hit_grid_is_dirty(&self) -> bool {
-        self.state.lock().map_or(false, |s| s.renderer.hit_grid_dirty())
+        self.state.lock().is_ok_and(|s| s.renderer.hit_grid_dirty())
     }
 
     #[napi]
@@ -668,6 +668,12 @@ impl NativeEventBus {
     }
 }
 
+impl Default for NativeEventBus {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 // ─── FocusManager Class (Wrapper Pattern) ─────────────────────────────────────────
 
 #[napi]
@@ -684,19 +690,19 @@ impl NativeFocusManager {
 
     #[napi]
     pub fn focus(&self, id: i64) -> bool {
-        self.manager.lock().map_or(false, |mut m| m.focus(node_id(id as u64)).is_some())
+        self.manager.lock().is_ok_and(|mut m| m.focus(node_id(id as u64)).is_some())
     }
 
     #[napi]
     pub fn blur(&self, id: i64) -> bool {
-        self.manager.lock().map_or(false, |mut m| m.blur(node_id(id as u64)).is_some())
+        self.manager.lock().is_ok_and(|mut m| m.blur(node_id(id as u64)).is_some())
     }
 
     #[napi]
     pub fn blur_current(&self) -> bool {
         self.manager
             .lock()
-            .map_or(false, |mut m| if let Some(focused) = m.focused() { m.blur(focused).is_some() } else { false })
+            .is_ok_and(|mut m| if let Some(focused) = m.focused() { m.blur(focused).is_some() } else { false })
     }
 
     #[napi]
@@ -706,12 +712,12 @@ impl NativeFocusManager {
 
     #[napi]
     pub fn is_focused(&self, id: i64) -> bool {
-        self.manager.lock().map_or(false, |m| m.is_focused(node_id(id as u64)))
+        self.manager.lock().is_ok_and(|m| m.is_focused(node_id(id as u64)))
     }
 
     #[napi]
     pub fn traverse(&self, direction: String) -> String {
-        self.manager.lock().map_or("null".to_string(), |mut m| {
+        self.manager.lock().map_or("null".to_string(), |m| {
             let dir = match direction.as_str() {
                 "forward" | "next" => FocusDirection::Forward,
                 "backward" | "previous" | "prev" => FocusDirection::Backward,
@@ -719,7 +725,7 @@ impl NativeFocusManager {
                 "last" => FocusDirection::Last,
                 _ => FocusDirection::Forward,
             };
-            FocusTraversal::traverse(&mut m, dir).map(|id| node_id_u64(id).to_string()).unwrap_or("null".to_string())
+            FocusTraversal::traverse(&m, dir).map(|id| node_id_u64(id).to_string()).unwrap_or("null".to_string())
         })
     }
 
@@ -735,6 +741,12 @@ impl NativeFocusManager {
         if let Ok(mut m) = self.manager.lock() {
             m.clear();
         }
+    }
+}
+
+impl Default for NativeFocusManager {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -758,10 +770,10 @@ impl NativeTextEngine {
 
     #[napi]
     pub fn insert_char(&self, ch: String) {
-        if let Ok(mut te) = self.engine.lock() {
-            if let Some(c) = ch.chars().next() {
-                te.insert_char(c);
-            }
+        if let Ok(mut te) = self.engine.lock()
+            && let Some(c) = ch.chars().next()
+        {
+            te.insert_char(c);
         }
     }
 
@@ -793,22 +805,22 @@ impl NativeTextEngine {
 
     #[napi]
     pub fn can_undo(&self) -> bool {
-        self.engine.lock().map_or(false, |te| te.undo_manager().can_undo())
+        self.engine.lock().is_ok_and(|te| te.undo_manager().can_undo())
     }
 
     #[napi]
     pub fn can_redo(&self) -> bool {
-        self.engine.lock().map_or(false, |te| te.undo_manager().can_redo())
+        self.engine.lock().is_ok_and(|te| te.undo_manager().can_redo())
     }
 
     #[napi]
     pub fn undo(&self) -> bool {
-        self.engine.lock().map_or(false, |mut te| te.undo())
+        self.engine.lock().is_ok_and(|mut te| te.undo())
     }
 
     #[napi]
     pub fn redo(&self) -> bool {
-        self.engine.lock().map_or(false, |mut te| te.redo())
+        self.engine.lock().is_ok_and(|mut te| te.redo())
     }
 
     #[napi]
@@ -885,7 +897,7 @@ impl NativeScheduler {
 
     #[napi]
     pub fn begin_frame(&self) -> bool {
-        self.scheduler.lock().map_or(false, |mut s| s.begin_frame())
+        self.scheduler.lock().is_ok_and(|mut s| s.begin_frame())
     }
 
     #[napi]
@@ -915,7 +927,7 @@ impl NativeScheduler {
 
     #[napi]
     pub fn should_render(&self) -> bool {
-        self.scheduler.lock().map_or(false, |s| matches!(s.status(), FrameStatus::Due | FrameStatus::Overdue))
+        self.scheduler.lock().is_ok_and(|s| matches!(s.status(), FrameStatus::Due | FrameStatus::Overdue))
     }
 
     #[napi]
@@ -934,12 +946,12 @@ impl NativeScheduler {
 
     #[napi]
     pub fn has_scheduled_frame(&self) -> bool {
-        self.scheduler.lock().map_or(false, |s| s.has_scheduled_frame())
+        self.scheduler.lock().is_ok_and(|s| s.has_scheduled_frame())
     }
 
     #[napi]
     pub fn is_rendering(&self) -> bool {
-        self.scheduler.lock().map_or(false, |s| s.is_rendering())
+        self.scheduler.lock().is_ok_and(|s| s.is_rendering())
     }
 
     #[napi]
@@ -951,7 +963,7 @@ impl NativeScheduler {
 
     #[napi]
     pub fn end_render(&self) -> bool {
-        self.scheduler.lock().map_or(false, |mut s| s.end_render())
+        self.scheduler.lock().is_ok_and(|mut s| s.end_render())
     }
 }
 
@@ -1060,12 +1072,12 @@ impl NativeTimeline {
 
     #[napi]
     pub fn is_complete(&self) -> bool {
-        self.timeline.lock().map_or(false, |tl| tl.is_complete())
+        self.timeline.lock().is_ok_and(|tl| tl.is_complete())
     }
 
     #[napi]
     pub fn is_playing(&self) -> bool {
-        self.timeline.lock().map_or(false, |tl| tl.is_playing())
+        self.timeline.lock().is_ok_and(|tl| tl.is_playing())
     }
 
     #[napi]
@@ -1216,7 +1228,7 @@ impl NativePluginHost {
     /// Removes a slot contribution by token. Returns `true` if one was removed.
     #[napi]
     pub fn slot_remove(&self, slot: String, token: i64) -> bool {
-        self.slots.lock().map_or(false, |mut slots| slots.get_mut(&slot).map_or(false, |reg| reg.remove(token as u64)))
+        self.slots.lock().is_ok_and(|mut slots| slots.get_mut(&slot).is_some_and(|reg| reg.remove(token as u64)))
     }
 
     /// Resolves a slot to its effective contributions per its mode.
@@ -1230,7 +1242,7 @@ impl NativePluginHost {
     /// Returns and clears a slot's dirty flag (for coalesced recomputation).
     #[napi]
     pub fn slot_take_dirty(&self, slot: String) -> bool {
-        self.slots.lock().map_or(false, |mut slots| slots.get_mut(&slot).map_or(false, |reg| reg.take_dirty()))
+        self.slots.lock().is_ok_and(|mut slots| slots.get_mut(&slot).is_some_and(|reg| reg.take_dirty()))
     }
 }
 
@@ -1293,12 +1305,12 @@ impl NativeHitGrid {
 
     #[napi]
     pub fn swap(&self) -> bool {
-        self.grid.lock().map_or(false, |mut g| g.swap())
+        self.grid.lock().is_ok_and(|mut g| g.swap())
     }
 
     #[napi]
     pub fn is_dirty(&self) -> bool {
-        self.grid.lock().map_or(false, |g| g.is_dirty())
+        self.grid.lock().is_ok_and(|g| g.is_dirty())
     }
 
     #[napi]
@@ -1355,7 +1367,7 @@ impl NativeKeymap {
         description: Option<String>,
         priority: i32,
     ) -> bool {
-        self.keymap.lock().map_or(false, |mut km| match KeyParser::parse_sequence(&keys) {
+        self.keymap.lock().is_ok_and(|mut km| match KeyParser::parse_sequence(&keys) {
             Ok(seq) => {
                 let binding = KeyBinding { id, command, sequence: seq, description, condition: None, enabled: true };
                 km.add_binding_to_layer(&layer, binding, priority);
@@ -1376,10 +1388,7 @@ impl NativeKeymap {
                     default_prevented: false,
                     phase: crate::event_bus::EventPhase::Target,
                 };
-                match km.handle_event(&event) {
-                    Some(cmd) => cmd,
-                    None => String::new(),
-                }
+                km.handle_event(&event).unwrap_or_default()
             }
             Err(_) => String::new(),
         })
@@ -1387,7 +1396,7 @@ impl NativeKeymap {
 
     #[napi]
     pub fn has_pending(&self) -> bool {
-        self.keymap.lock().map_or(false, |km| km.has_pending_sequence())
+        self.keymap.lock().is_ok_and(|km| km.has_pending_sequence())
     }
 
     #[napi]
@@ -1418,7 +1427,7 @@ impl NativeKeymap {
 
     #[napi]
     pub fn remove_layer(&self, name: String) -> bool {
-        self.keymap.lock().map_or(false, |mut km| km.remove_layer(&name))
+        self.keymap.lock().is_ok_and(|mut km| km.remove_layer(&name))
     }
 
     #[napi]
@@ -1514,6 +1523,12 @@ impl NativeKeymap {
             Ok(seq) => seq.keys.iter().map(|combo| format!("{:?}", combo.key).to_lowercase()).collect(),
             Err(_) => Vec::new(),
         }
+    }
+}
+
+impl Default for NativeKeymap {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -1832,12 +1847,11 @@ fn parse_color(s: &str) -> crate::tree::Color {
             let g = parts[1].parse::<u8>().ok();
             let b = parts[2].parse::<u8>().ok();
             if let (Some(r), Some(g), Some(b)) = (r, g, b) {
-                if parts.len() >= 4 {
-                    if let Some(a) = parts[3].parse::<f32>().ok() {
-                        if a == 0.0 {
-                            return crate::tree::Color::Default;
-                        }
-                    }
+                if parts.len() >= 4
+                    && let Ok(a) = parts[3].parse::<f32>()
+                    && a == 0.0
+                {
+                    return crate::tree::Color::Default;
                 }
                 return crate::tree::Color::Rgb { r, g, b };
             }
@@ -1886,10 +1900,10 @@ fn parse_sizing(s: &str) -> crate::taffy::Sizing {
     if let Ok(px) = s.trim_end_matches("px").parse::<f32>() {
         return crate::taffy::Sizing::Points(px);
     }
-    if let Some(pct) = s.strip_suffix('%') {
-        if let Ok(val) = pct.parse::<f32>() {
-            return crate::taffy::Sizing::Percent(val / 100.0);
-        }
+    if let Some(pct) = s.strip_suffix('%')
+        && let Ok(val) = pct.parse::<f32>()
+    {
+        return crate::taffy::Sizing::Percent(val / 100.0);
     }
     match s {
         "auto" => crate::taffy::Sizing::Auto,
@@ -2682,10 +2696,10 @@ impl From<NapiLoggerConfig> for LoggerConfig {
     fn from(config: NapiLoggerConfig) -> Self {
         let mut logger_config = LoggerConfig::default();
 
-        if let Some(level_str) = config.level {
-            if let Some(level) = Level::from_str(&level_str) {
-                logger_config.level = level;
-            }
+        if let Some(level_str) = config.level
+            && let Some(level) = Level::from_str(&level_str)
+        {
+            logger_config.level = level;
         }
 
         if let Some(color) = config.color {
