@@ -1,0 +1,22 @@
+[test-groups]
+pty-e2e = { max-threads = 4 }
+
+[profile.default]
+slow-timeout = { period = "30s", terminate-after = 2 }
+leak-timeout = { period = "1s", result = "pass" }
+
+[profile.ci]
+fail-fast = false
+slow-timeout = { period = "30s", terminate-after = 2 }
+leak-timeout = { period = "1s", result = "fail" }
+
+[profile.ci.junit]
+path = "junit.xml"
+report-name = "bettertui-core"
+store-success-output = false
+store-failure-output = true
+
+[[profile.ci.overrides]]
+filter = 'test(/^e2e_/)'
+test-group = 'pty-e2e'
+retries = { backoff = "fixed", count = 1, delay = "1s" }

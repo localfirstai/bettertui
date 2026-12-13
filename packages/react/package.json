@@ -55,6 +55,10 @@
     "format:check": "biome format src/",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:types": "vitest run --typecheck --typecheck.only",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
     "clean": "rm -rf dist"
   },
   "dependencies": {
@@ -69,6 +73,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-reconciler": "^0.33.0",
+    "@vitest/coverage-v8": "catalog:",
     "react": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",

@@ -288,6 +288,7 @@ describe("warnIfInvalid", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
 

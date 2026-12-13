@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { convertSvgToWebp, convertToWebp } from "./webp-convertor";
 
@@ -21,12 +21,13 @@ const SVG_SQUARE =
   "</svg>";
 
 beforeAll(async () => {
-  await rm(TMP_DIR, { recursive: true, force: true });
+  sharp.cache(false);
+  await rm(TMP_DIR, { recursive: true, force: true, maxRetries: 5 });
   await mkdir(TMP_DIR, { recursive: true });
 });
 
 afterAll(async () => {
-  await rm(TMP_DIR, { recursive: true, force: true });
+  await rm(TMP_DIR, { recursive: true, force: true, maxRetries: 5 });
 });
 
 describe("convertSvgToWebp", () => {

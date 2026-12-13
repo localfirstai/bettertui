@@ -1,8 +1,11 @@
-import { defineConfig } from "vitest/config";
+import { defineProject, mergeConfig } from "vitest/config";
+import configShared from "../../vitest.shared.ts";
 
-export default defineConfig({
-  test: {
-    globals: true,
-    environment: "node",
-  },
-});
+export default mergeConfig(
+  configShared,
+  defineProject({
+    test: {
+      name: "react",
+    },
+  }),
+);
