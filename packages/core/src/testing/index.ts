@@ -1,38 +1,34 @@
-export { createTestRenderer, createTestRendererSync } from "./testRenderer";
-export type {
-  TestRendererOptions,
-  TestRenderer,
-  MockInput,
-  MockMouse,
-  TestRendererSetup,
-} from "./testRenderer";
-
+export type { AnsiGridCell } from "./ansiGrid";
+export { ansiToTextGrid, parseAnsiGrid, stripAnsi } from "./ansiGrid";
+export type { KeyModifiers, MockKeysOptions, TestKeyInput } from "./mockKeys";
 export { createMockKeys, KeyCodes } from "./mockKeys";
-export type { TestKeyInput, MockKeysOptions, KeyModifiers } from "./mockKeys";
-
-export { createMockMouse, MouseButtons } from "./mockMouse";
 export type {
   MouseButton,
-  MousePosition,
-  MouseModifiers,
-  MouseEventType,
   MouseEventOptions,
+  MouseEventType,
+  MouseModifiers,
+  MousePosition,
 } from "./mockMouse";
-
-export { createTestStdin, createTestStdout, TestReadStream, TestWriteStream } from "./testStreams";
-export type { TestStdin, TestStdout } from "./testStreams";
-
-export { createSpy } from "./spy";
+export { createMockMouse, MouseButtons } from "./mockMouse";
 export type { Spy } from "./spy";
-
-export {
-  createTerminalCapabilities,
-  createMinimalTerminalCapabilities,
-  createFullTerminalCapabilities,
-  createKittyTerminalCapabilities,
-  createITerm2TerminalCapabilities,
-} from "./terminalCapabilities";
+export { createSpy } from "./spy";
 export type { TerminalCapabilitiesOptions } from "./terminalCapabilities";
-
-export { createMockNativeKeymap, createTestKeymap } from "./testing";
+export {
+  createFullTerminalCapabilities,
+  createITerm2TerminalCapabilities,
+  createKittyTerminalCapabilities,
+  createMinimalTerminalCapabilities,
+  createTerminalCapabilities,
+} from "./terminalCapabilities";
 export type { TestBinding } from "./testing";
+export { createMockNativeKeymap, createTestKeymap } from "./testing";
+export type {
+  MockInput,
+  MockMouse,
+  TestRenderer,
+  TestRendererOptions,
+  TestRendererSetup,
+} from "./testRenderer";
+export { createTestRenderer, createTestRendererSync } from "./testRenderer";
+export type { TestStdin, TestStdout } from "./testStreams";
+export { createTestStdin, createTestStdout, TestReadStream, TestWriteStream } from "./testStreams";

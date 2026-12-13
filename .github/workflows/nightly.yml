@@ -1,0 +1,177 @@
+name: Nightly (Coverage, Multi-Backend E2E, Benchmarks)
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  INSTA_UPDATE: "no"
+
+jobs:
+  build-native-nightly:
+    name: Build native engine (Linux x64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/core
+          shared-key: core-native-release
+          cache-on-failure: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @bettertui/core build:native
+      - uses: actions/upload-artifact@v6
+        with:
+          name: nightly-core-native-linux-x64
+          path: |
+            packages/core/dist/bettertui_engine.node
+            packages/core/dist/index.d.ts
+            packages/core/crates/engine/index.d.ts
+          if-no-files-found: error
+          retention-days: 1
+
+  coverage:
+    name: Coverage (Rust llvm-cov + merged Vitest)
+    needs: [build-native-nightly]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BETTERTUI_SKIP_NATIVE_BUILD: "1"
+      PROPTEST_CASES: "2048"
+      VITEST_BLOB_REPORT: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest,cargo-llvm-cov
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/core
+          shared-key: core-llvm-cov
+          cache-on-failure: true
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v7
+        with:
+          name: nightly-core-native-linux-x64
+          path: packages/core
+      - name: Rust coverage (cargo-llvm-cov + nextest + deep proptest)
+        run: |
+          mkdir -p coverage
+          cargo llvm-cov nextest --workspace --manifest-path packages/core/Cargo.toml --lcov --output-path coverage/rust-lcov.info
+      - name: TypeScript coverage (per-package blobs + merged report)
+        run: |
+          pnpm build
+          pnpm test:coverage
+          pnpm test:coverage:merge
+      - uses: actions/upload-artifact@v6
+        with:
+          name: nightly-coverage
+          path: |
+            coverage/rust-lcov.info
+            coverage/merged
+          if-no-files-found: ignore
+          retention-days: 14
+
+  e2e-backends:
+    name: E2E multi-backend (${{ matrix.backend }})
+    needs: [build-native-nightly]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [alacritty, ghostty, rio, xtermjs]
+    env:
+      BETTERTUI_SKIP_NATIVE_BUILD: "1"
+      TUI_TEST_BACKEND: ${{ matrix.backend }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v7
+        with:
+          name: nightly-core-native-linux-x64
+          path: packages/core
+      - run: pnpm turbo run build --filter=@bettertui/examples --filter=@bettertui/examples-react
+      - run: pnpm turbo run test:e2e --filter=@bettertui/examples
+      - run: pnpm turbo run test:e2e --filter=@bettertui/examples-react
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: nightly-e2e-${{ matrix.backend }}
+          path: |
+            packages/examples/vanilla-ts/logs/e2e
+            packages/examples/react/logs/e2e
+          if-no-files-found: ignore
+          retention-days: 7
+
+  benchmarks:
+    name: Benchmarks (Criterion + Vitest bench)
+    needs: [build-native-nightly]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BETTERTUI_SKIP_NATIVE_BUILD: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/core
+          shared-key: core-bench
+          cache-on-failure: true
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v7
+        with:
+          name: nightly-core-native-linux-x64
+          path: packages/core
+      - name: Run Rust Criterion benchmarks
+        run: cargo bench --no-fail-fast --manifest-path packages/core/Cargo.toml
+      - name: Run TypeScript Vitest benchmarks
+        run: |
+          mkdir -p coverage/bench
+          pnpm build
+          pnpm --filter @bettertui/performance exec vitest bench --run --outputJson ../../coverage/bench/vitest-bench.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: nightly-benchmarks
+          path: |
+            coverage/bench/vitest-bench.json
+            packages/core/target/criterion
+          if-no-files-found: ignore
+          retention-days: 14

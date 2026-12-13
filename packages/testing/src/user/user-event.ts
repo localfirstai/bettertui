@@ -7,7 +7,7 @@ export class UserEventInstance {
   public readonly keyboard: MockKeyboard;
   public readonly mouse: MockMouse;
 
-  constructor(private readonly terminal: TestTerminal) {
+  constructor(terminal: TestTerminal) {
     this.keyboard = new MockKeyboard(terminal);
     this.mouse = new MockMouse(terminal);
   }

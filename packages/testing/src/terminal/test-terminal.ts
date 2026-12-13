@@ -1,3 +1,4 @@
+import { parseAnsiGrid } from "@bettertui/core";
 import { type CellAttributes, CellMatrix } from "./cell-matrix";
 
 export interface TestTerminalOptions {
@@ -35,9 +36,39 @@ export class TestTerminal {
     return this.matrix.height;
   }
 
+  public get renderedFrameCount(): number {
+    return this.frameCount;
+  }
+
   public resize(width: number, height: number): void {
     this.matrix.resize(width, height);
     this.emit("resize", { width, height });
+  }
+
+  /**
+   * Decode an ANSI terminal stream into the backing cell matrix so rendered
+   * engine output can be inspected via cell or screen queries.
+   */
+  public write(ansi: string): void {
+    const grid = parseAnsiGrid(ansi, this.width, this.height);
+    for (let y = 0; y < this.height; y++) {
+      const row = grid[y];
+      if (!row) continue;
+      for (let x = 0; x < this.width; x++) {
+        const cell = row[x];
+        if (!cell) continue;
+        this.matrix.setCell(x, y, {
+          char: cell.ch,
+          fg: cell.fg === "default" ? undefined : cell.fg,
+          bg: cell.bg === "default" ? undefined : cell.bg,
+        });
+      }
+    }
+    this.emit("write", { ansi });
+  }
+
+  public renderText(): string {
+    return this.matrix.renderTextFrame();
   }
 
   public getFocusedNodeId(): string | null {

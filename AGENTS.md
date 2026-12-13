@@ -43,22 +43,16 @@ These rules are **critical** and apply to every change:
 
 ## GitHub Actions
 
-- CI workflow in `.github/workflows/ci.yml`.
-- Runs Biome CI, Rust formatting check, Clippy with `-D warnings`, TypeScript typecheck, and workspace build.
-- Separate job for `cargo test --manifest-path packages/core/Cargo.toml`.
+- CI workflow in `.github/workflows/ci.yml` (with concurrency cancellation, job timeouts, Node 24 actions, and prebuilt native addon reuse across `typescript` and `e2e`).
+- Runs Biome CI, Rust formatting check, Clippy (`--all-targets`, `--features napi`, `--no-default-features`) with `-D warnings`, TypeScript typecheck + `.test-d.ts` type tests, workspace build, Vitest tests, `cargo-nextest` + doctests, Miri FFI checks, real PTY E2E (`@microsoft/tui-test` and Rust examples), cross-platform macOS/Windows smoke checks, and doc link checks.
+- Nightly workflow in `.github/workflows/nightly.yml` runs `cargo-llvm-cov` + merged Vitest coverage, multi-backend `tui-test` matrix (`alacritty`, `ghostty`, `rio`, `xtermjs`), deep proptests, and Criterion + Vitest benchmarks.
 
 ## Architecture
 
 - **Canonical design docs:** `docs/architecture/` contains the definitive architecture. The root `CONTRIBUTING.md` is the older process summary; architecture and roadmap live under `docs/` (`docs/architecture/README.md`, `docs/ROADMAP.md`) — prefer those for design decisions.
-- **Two planned first-class packages.** `@bettertui/core` is the **public, first-class package for vanilla / native TypeScript** (framework-agnostic: CommandBuffer, Command protocol, Runtime class, tree manipulation, createReconciler(), native bridge) — **implemented**. `@bettertui/react` is the **planned public, first-class React adapter** — React apps will install only `@bettertui/react`, which depends on core and pulls it in automatically. The `packages/react` directory is a placeholder; the React adapter is **not implemented yet**. Nothing may bypass Core.
-- **`@bettertui/core` is the framework-agnostic foundation:** Contains the CommandBuffer, Command protocol, Runtime class, tree manipulation (Instance, TextInstance), HostConfig types, and the framework-agnostic createReconciler(). Zero React dependency. Future adapters (Vue, Solid, Svelte) depend on core directly.
-- **`@bettertui/react` is the planned React adapter:** When built, it will absorb the old `@bettertui/reconciler` and `@bettertui/runtime` packages, containing the react-reconciler HostConfig, createRenderer, render(), RuntimeProvider, useRuntime, hooks (useTheme, useFocus, useKeyboard, etc.), and components. Internal implementation details are not exported. **Currently a placeholder — not implemented.**
-- **`@bettertui/reconciler` and `@bettertui/runtime` removed:** Absorbed into `@bettertui/react` (React-specific parts) and `@bettertui/core` (framework-agnostic parts). Do not reference these packages.
-- **`@bettertui/core` owns both TypeScript runtime and Rust engine:** The engine bridge (internal to core as `src/platform/`) imports `Command` and `CommandBuffer` from core. The Rust crates live in `packages/core/crates/` — `engine`, `widgets`, `terminal`, and `bindings`. Everything from the Rust crates is exposed through `@bettertui/core` only.
-- **`@bettertui/shared` is the type foundation:** Pure type definitions, zero runtime dependencies. Both core and react re-export shared types.
-- **No `@bettertui/testing` package:** Testing is done with per-package Vitest suites (e.g. `*.test.ts` next to source). There is no separate testing package or headless harness. When the React adapter exists, its output will be asserted via `renderToStringAsync` (planned for `packages/react/src/testing.ts`). Do not create `@bettertui/testing`.
-- **Proposed but not yet created packages:** The architecture documents reference packages that don't exist yet: `@bettertui/protocol`, `@bettertui/renderer`, `@bettertui/hooks`, `@bettertui/animations`, `@bettertui/editor`, `@bettertui/graphics`.
-- **Node model design:** The architecture specifies `slotmap`-based arena allocation with generational indices (`NodeId` = `slotmap::DefaultKey`, 8 bytes). The TypeScript `NodeId` is currently `string` — this will need to change when the Rust engine is implemented.
+- **First-class packages:** `@bettertui/core` (framework-agnostic vanilla TypeScript + Rust engine), `@bettertui/react` (React 19 reconciler adapter), `@bettertui/solid` (SolidJS universal renderer adapter), `@bettertui/shared` (pure type foundation), and `@bettertui/testing` (private headless testing utilities and Vitest matchers). Nothing may bypass Core.
+- **`@bettertui/core` owns both TypeScript runtime and Rust engine:** The engine bridge (internal to core as `src/platform/`) imports `Command` and `CommandBuffer` from core. The Rust crates live in `packages/core/crates/` (`engine` and `benchmark`). `packages/core/turbo.json` tracks Rust `crates/**`, `Cargo.toml`, and `Cargo.lock` inputs so Turborepo invalidates `@bettertui/core:build` on Rust edits.
+- **Testing setup:** Per-package Vitest 4.1 configs extend `vitest.shared.ts` (explicit `pool: "forks"` for native `napi-rs` safety) for Turborepo caching, while root `vitest.config.ts` provides `test.projects` for unified local runs and watch mode. Shared ANSI grid parsing (`parseAnsiGrid`, `ansiToTextGrid`, `stripAnsi`) lives in `@bettertui/core` (`src/testing/ansiGrid.ts`). Real PTY E2E tests use `@microsoft/tui-test` `0.1.1` (direct `program` launch, cross-platform) and cross-platform `portable-pty` + `vt100` for `packages/examples/rust`.
 
 ## Rust Workspace
 
@@ -66,12 +60,13 @@ These rules are **critical** and apply to every change:
 
 ## Rust Engine Testing
 
-- Run engine tests: `cargo test --manifest-path packages/core/Cargo.toml --lib`
-- Run all tests: `cargo test --manifest-path packages/core/Cargo.toml`
-- Run clippy: `cargo clippy --manifest-path packages/core/Cargo.toml --lib -- -D warnings`
+- Run engine tests with nextest: `cargo nextest run --workspace --manifest-path packages/core/Cargo.toml` (configured via `packages/core/.config/nextest.toml`)
+- Run doctests: `cargo test --doc --workspace --manifest-path packages/core/Cargo.toml`
+- Run clippy: `cargo clippy --all-targets --manifest-path packages/core/Cargo.toml -- -D warnings`
+- Run FFI Miri check: `cargo +nightly miri test --manifest-path packages/core/Cargo.toml --test ffi`
 - All structs with `new()` must have `#[derive(Default)]` or manual Default impl.
 - Module inception lint: `foo/foo.rs` triggers it — rename inner file (e.g., `foo/core.rs`).
-- The only Rust crate with a unit-test suite co-located in `#[cfg(test)]` blocks is `bettertui-engine`. (The engine test build currently has a compilation issue in `terminal/vt.rs` that must be fixed before the suite is green.)
+- Snapshot tests use `insta` with `INSTA_UPDATE=no` in CI; update locally with `INSTA_UPDATE=always cargo test --manifest-path packages/core/Cargo.toml --test snapshot_test`.
 - **Orphaned `tests.rs` files** — if `mod.rs` already has `#[cfg(test)] mod tests { ... }` with inline tests AND a separate `tests.rs` file exists, delete the `tests.rs`. Rustc fails with duplicate module definitions.
 
 ## Debugging and Logging Conventions

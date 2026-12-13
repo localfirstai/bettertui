@@ -1,6 +1,6 @@
 import { CliRenderer } from "@bettertui/core";
-import { type Root, createRoot } from "@bettertui/react";
-import { type ReactNode, act } from "react";
+import { createRoot, type Root } from "@bettertui/react";
+import { act, type ReactNode } from "react";
 import { screen } from "../screen/screen";
 import { TestTerminal, type TestTerminalOptions } from "../terminal/test-terminal";
 

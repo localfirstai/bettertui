@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> `@bettertui/core` is the **framework package for vanilla / native TypeScript** (no React). The React adapter (`@bettertui/react`) is planned but **not implemented** — `packages/react` is a placeholder. (All packages are currently `private`.)
+> `@bettertui/core` is the **framework-agnostic package for vanilla / native TypeScript** (zero React/Solid dependency). `@bettertui/react` and `@bettertui/solid` build on top of `@bettertui/core`.
 
 ## Critical Rules — Comments and Documentation
 

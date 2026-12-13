@@ -2,66 +2,56 @@
 
 > **Website:** [bettertui.dev](https://bettertui.dev) | **Source:** [github.com/localfirstai/bettertui](https://github.com/localfirstai/bettertui)
 
-A specification-first testing framework and headless driver suite for BetterTUI applications.
+A specification-first testing toolkit and headless driver suite for BetterTUI applications. It is a private workspace package (`packages/testing`) used by the monorepo; its own tests run through `packages/testing/vitest.config.ts`.
 
-`@bettertui/testing` provides everything needed to unit test, integration test, and end-to-end (E2E) test terminal user interfaces (TUIs)—including React 19 component rendering, headless 2D cell grid inspection, user event simulation, custom Vitest matchers, and real pseudo-terminal (`node-pty`) process testing.
+`@bettertui/testing` provides everything needed to unit test, integration test, and end-to-end (E2E) test terminal user interfaces (TUIs) — including React 19 component rendering, headless 2D cell grid inspection, user event simulation, custom Vitest matchers, and optional real pseudo-terminal (`node-pty`) process testing.
+
+> For black-box E2E suites that drive a real PTY and terminal emulator, prefer [`@microsoft/tui-test`](https://github.com/microsoft/tui-test) as used by `packages/examples/*/e2e/`.
 
 ---
 
 ## Features
 
-- 🖥️ **Headless Terminal Engine (`TestTerminal`)**: High-performance in-memory 2D cell grid for instant terminal frame rendering and attribute assertions without spawning real processes.
-- ⚛️ **React 19 Render Harness (`render`)**: Full React 19 reconciler integration with automatic `act()` state wrapping and DOM-like cleanup.
-- 🔍 **Screen Query Engine (`screen`)**: Testing Library style queries (`getByText`, `findByText`, `getByRole`, `debug`) tailored for 2D terminal character matrixes.
-- 🖱️ **User Event Simulator (`userEvent`)**: Real-world user input simulation (`user.click`, `user.type`, `user.keyboard`, `user.scroll`, `user.paste`).
-- ⌨️ **VT100 & SGR Encoders (`MockKeyboard`, `MockMouse`)**: Precise ANSI escape sequence generators for key chords, modifiers, and mouse clicks/drags.
-- 🚀 **Real Process E2E Runner (`PtyTestSession`)**: True process spawning inside a pseudo-terminal (`node-pty`) to test raw mode, stdout, and process signals (`SIGWINCH`, `SIGINT`).
-- 🎯 **Golden Matchers (`toMatchGoldenFrame`, `toBeFocused`, `toHaveCell`)**: Custom Vitest matchers for visual snapshot regression testing and cell assertions.
-- 📐 **Behavioral Spec Suite (`describeBehaviour`, `BetterTUIDriver`)**: Contract-driven test suite runner for UI primitives and interactive widgets.
-- ⚡ **Performance Benchmarking (`runBenchmark`)**: Latency, render throughput, FPS, and memory allocation profiling.
-
----
-
-## Table of Contents
-
-1. [Installation](#installation)
-2. [Quick Start: Component Unit Testing](#quick-start-component-unit-testing)
-3. [Testing Interactive Components](#testing-interactive-components)
-4. [Headless Terminal Driver (`TestTerminal`)](#headless-terminal-driver-testterminal)
-5. [User Event Simulation (`userEvent`)](#user-event-simulation-userevent)
-6. [Real End-to-End Testing (`PtyTestSession`)](#real-end-to-end-testing-ptytestsession)
-7. [Custom Vitest Matchers](#custom-vitest-matchers)
-8. [Behavioral Specification Suite](#behavioral-specification-suite)
-9. [Performance Benchmarking](#performance-benchmarking)
-10. [API Reference](#api-reference)
+- 🖥️ **Headless Terminal Engine (`TestTerminal`)**: In-memory 2D cell grid for instant terminal frame rendering and attribute assertions without spawning real processes. `terminal.write(ansi)` decodes cursor-positioned ANSI output into the grid.
+- ⚛️ **React 19 Render Harness (`render`)**: React 19 reconciler integration with automatic `act()` state wrapping and cleanup.
+- 🔍 **Screen Query Engine (`screen`)**: Testing-Library-style queries (`getByText`, `findByText`, `getByRole`, `debug`) over the 2D terminal cell matrix.
+- 🖱️ **User Event Simulator (`createUserEvent`)**: Input simulation (`user.click`, `user.type`, `user.pressKey`, `user.paste`, `user.scroll`).
+- ⌨️ **VT100 & SGR Encoders (`MockKeyboard`, `MockMouse`)**: ANSI escape sequence generators for key chords, modifiers, and mouse clicks/drags.
+- 🚀 **Process E2E Runner (`PtyTestSession`)**: Spawns an application inside a pseudo-terminal when the optional `node-pty` package is installed; otherwise it falls back to a mock mode with a console warning.
+- 🎯 **Custom Vitest Matchers (`setupMatchers`, `customMatchers`)**: `toMatchGoldenFrame`, `toBeFocused`, and `toHaveCell`.
+- 📐 **Behavioral Spec Suite (`describeBehaviour`, `BetterTUIDriver`)**: Contract-driven test runner for UI primitives and interactive widgets.
+- ⚡ **Performance Benchmarking (`runBenchmark`)**: Latency and throughput profiling.
 
 ---
 
 ## Installation
 
-Add `@bettertui/testing` as a dev dependency in your package:
+`@bettertui/testing` is a workspace package. Reference it from another workspace package:
 
-```bash
-pnpm add -D @bettertui/testing
+```json
+{
+  "devDependencies": {
+    "@bettertui/testing": "workspace:*"
+  }
+}
 ```
 
-If you are using Vitest, extend Vitest matchers in your setup file (e.g., `vitest.setup.ts`):
+If you use Vitest, register the matchers in a setup file (e.g. `vitest.setup.ts`):
 
 ```ts
-import { expect } from "vitest";
-import { customMatchers } from "@bettertui/testing";
+import { setupMatchers } from "@bettertui/testing";
 
-expect.extend(customMatchers);
+setupMatchers();
 ```
 
 ---
 
 ## Quick Start: Component Unit Testing
 
-Test React TUI components cleanly using `render`, `screen`, and `userEvent`:
+Render React TUI components with `render` and `createUserEvent`:
 
 ```tsx
-import { render, screen, userEvent } from "@bettertui/testing";
+import { createUserEvent, render } from "@bettertui/testing";
 import { useState } from "react";
 import { expect, test } from "vitest";
 
@@ -70,122 +60,79 @@ function Counter() {
   return (
     <box borderStyle="single">
       <text>Count: {count}</text>
-      <button onClick={() => setCount((c) => c + 1)}>Increment</button>
     </box>
   );
 }
 
-test("increments count when button is clicked", async () => {
-  render(<Counter />);
+test("renders the counter", () => {
+  const result = render(<Counter />);
+  const user = createUserEvent(result.terminal);
 
-  // Assert initial render text
-  expect(screen.getByText("Count: 0")).toBeDefined();
+  expect(result.terminal.matrix.renderTextFrame()).toContain("Count: 0");
+  await user.pressKey("Enter");
 
-  // Find button and simulate click
-  const button = screen.getByText("Increment");
-  await userEvent.click(button);
-
-  // Assert state updated in terminal frame
-  expect(screen.getByText("Count: 1")).toBeDefined();
+  result.unmount();
 });
 ```
 
----
-
-## Testing Interactive Components
-
-### Testing Keyboard Inputs & Typing
-Simulate text input, backspace, and navigation keys:
-
-```tsx
-function TextInputDemo() {
-  const [value, setValue] = useState("");
-  return (
-    <box>
-      <input value={value} onChange={setValue} placeholder="Type here..." />
-      <text>Output: {value}</text>
-    </box>
-  );
-}
-
-test("handles text input typing", async () => {
-  render(<TextInputDemo />);
-
-  const input = screen.getByRole("input");
-  await userEvent.click(input);
-  await userEvent.type("Hello BetterTUI");
-
-  expect(screen.getByText("Output: Hello BetterTUI")).toBeDefined();
-});
-```
+`render(node, options)` returns `{ terminal, unmount, rerender, debug }`.
 
 ---
 
 ## Headless Terminal Driver (`TestTerminal`)
 
-For low-level testing without React, use `TestTerminal` to inspect raw ANSI streams, character frames, and cell attributes:
+For low-level testing without React, use `TestTerminal` to feed ANSI output and inspect cells:
 
 ```ts
 import { TestTerminal } from "@bettertui/testing";
 
-const terminal = new TestTerminal(80, 24);
+const terminal = new TestTerminal({ width: 20, height: 5 });
 
-// Feed ANSI sequences or raw output
-terminal.write("\x1b[31mHello World!\x1b[0m");
+// Decode cursor-positioned ANSI into the cell grid
+terminal.write("\x1b[2;3H\x1b[38;2;255;128;0mHello World!\x1b[0m");
 
-// Render plain text string representation of the frame
+// Plain-text frame
 console.log(terminal.renderText());
 
 // Query individual 2D grid cells
-const cell = terminal.getCell(0, 0);
-expect(cell.char).toBe("H");
-expect(cell.fg).toBe("\x1b[31m");
+const cell = terminal.getCell(2, 1);
+expect(cell?.char).toBe("H");
+expect(cell?.fg).toBe("rgb(255,128,0)");
 ```
 
 ---
 
-## User Event Simulation (`userEvent`)
-
-The `userEvent` instance provides high-level APIs for realistic user interaction:
+## User Event Simulation (`createUserEvent`)
 
 ```ts
-import { userEvent } from "@bettertui/testing";
+import { createUserEvent } from "@bettertui/testing";
 
-// Click element
-await userEvent.click(targetElement);
+const user = createUserEvent(terminal);
 
-// Double click
-await userEvent.doubleClick(targetElement);
-
-// Type text into focused input
-await userEvent.type("Hello world");
+// Type text into the focused input
+await user.type("Hello world");
 
 // Send key chords
-await userEvent.keyboard("{Control>}{c}{/Control}");
-await userEvent.keyboard("{Enter}");
-await userEvent.keyboard("{Backspace}");
+await user.keyboard.press("Ctrl+c");
+await user.keyboard.press("Enter");
 
-// Scroll viewport
-await userEvent.scroll(targetElement, { deltaY: 3 });
-
-// Clipboard paste
-await userEvent.paste("Pasted clipboard text");
+// Click, scroll, paste
+await user.click({ text: "Submit", x: 10, y: 5, width: 6, height: 1 });
+await user.scroll({ text: "List", x: 2, y: 4, width: 4, height: 1 }, "down", 3);
+await user.paste("Pasted clipboard text");
 ```
 
 ---
 
 ## Real End-to-End Testing (`PtyTestSession`)
 
-For true E2E testing, `PtyTestSession` spawns your application inside a real pseudo-terminal (`node-pty`). This verifies raw terminal mode, process stdout/stderr, terminal resize events (`SIGWINCH`), and termination signals (`SIGINT`).
-
-### E2E Test Example:
+When the optional `node-pty` native module is resolvable, `PtyTestSession` spawns your application inside a real pseudo-terminal. Without it, the session runs in a mock mode.
 
 ```ts
 import { PtyTestSession } from "@bettertui/testing";
 import { expect, test } from "vitest";
 
 test("E2E: launches CLI application and responds to user input", async () => {
-  // 1. Spawn application inside a real PTY
   const pty = new PtyTestSession({
     command: "node",
     args: ["./dist/cli.js"],
@@ -194,24 +141,16 @@ test("E2E: launches CLI application and responds to user input", async () => {
   });
 
   try {
-    // 2. Wait for initial startup text
+    await pty.start();
     await pty.waitForOutput("Welcome to BetterTUI");
 
-    // 3. Send keyboard enter sequence
     pty.write("\r");
-
-    // 4. Wait for menu output
     await pty.waitForOutput("Select Option");
 
-    // 5. Test window resize (SIGWINCH)
     pty.resize(120, 40);
-
-    // 6. Assert terminal content updated after resize
-    const output = pty.getOutput();
-    expect(output).toContain("Select Option");
+    expect(pty.getBuffer()).toContain("Select Option");
   } finally {
-    // Clean up process session
-    await pty.close();
+    await pty.stop();
   }
 });
 ```
@@ -220,52 +159,48 @@ test("E2E: launches CLI application and responds to user input", async () => {
 
 ## Custom Vitest Matchers
 
-`@bettertui/testing` includes custom matchers for visual snapshot regression and cell assertions:
-
 ```ts
-// 1. Assert visual snapshot matches golden frame
+import { setupMatchers } from "@bettertui/testing";
+
+setupMatchers();
+
+// 1. Assert a text frame matches a golden frame stored in `__goldens__/<name>.ansi`
+//    (create or refresh goldens with UPDATE_GOLDENS=1)
 expect(terminal).toMatchGoldenFrame("dashboard-initial");
 
-// 2. Assert component element has active focus
-expect(inputElement).toBeFocused();
+// 2. Assert a terminal has a focused element
+expect(terminal).toBeFocused();
 
-// 3. Assert specific coordinate cell state
-expect(terminal).toHaveCell(0, 0, {
-  char: "A",
-  bold: true,
-});
+// 3. Assert a specific cell state
+expect(terminal).toHaveCell(0, 0, { char: "A", bold: true });
 ```
+
+The matcher implementations are also exported as `customMatchers` for direct `expect.extend(customMatchers)` usage.
 
 ---
 
 ## Behavioral Specification Suite
 
-Behavioral specs allow defining contract test suites for components using `describeBehaviour` and `BetterTUIDriver`:
+`describeBehaviour` registers each spec as a Vitest test and hands it a fresh `BetterTUIDriver`:
 
 ```ts
-import { describeBehaviour, BetterTUIDriver } from "@bettertui/testing";
+import { describeBehaviour } from "@bettertui/testing";
+import { expect } from "vitest";
 
-describeBehaviour(
-  "Button Component Contract",
-  () => new BetterTUIDriver(),
-  (driver) => {
-    it("renders label and captures click events", async () => {
-      await driver.render("<button>Click Me</button>");
-
-      const btn = await driver.getByText("Click Me");
-      expect(btn).toBeDefined();
-
-      await driver.click(btn);
-    });
-  }
-);
+describeBehaviour("Button Behavioural Specification", (registerSpec) => {
+  registerSpec("renders label and captures key events", async (driver) => {
+    const terminal = await driver.render("Click Me");
+    await driver.pressKey("Enter");
+    expect(terminal.matrix.renderTextFrame()).toContain("Click Me");
+  });
+});
 ```
+
+`driver.render(component)` accepts an ANSI string (written into the terminal grid) or a `(terminal) => void` render callback.
 
 ---
 
 ## Performance Benchmarking
-
-Measure component render latency, frames per second (FPS), and memory allocation throughput:
 
 ```ts
 import { runBenchmark } from "@bettertui/testing";
@@ -287,16 +222,18 @@ console.log(`Average Latency: ${result.avgLatencyMs} ms`);
 ## API Reference
 
 ### React Harness & Queries
-- `render(ui, options?)`: Mounts React TUI component tree. Returns `{ container, rerender, unmount, terminal }`.
-- `screen.getByText(matcher)`: Finds element matching text in the 2D grid.
-- `screen.findByText(matcher)`: Async wait for text element to appear.
-- `screen.getByRole(role)`: Finds element by structural role (`button`, `input`, etc.).
-- `screen.debug()`: Prints current 2D terminal character matrix to stdout.
+
+- `render(ui, options?)`: Mounts a React TUI component tree. Returns `{ terminal, unmount, rerender, debug }`.
+- `screen.getByText(matcher)`: Finds an element matching text in the 2D grid.
+- `screen.findByText(matcher)`: Async wait for a text element to appear.
+- `screen.getByRole(role)`: Finds an element by structural role.
+- `screen.debug()`: Prints the current 2D terminal character matrix to stdout.
 
 ### Terminal & Inputs
-- `TestTerminal(cols, rows)`: Headless terminal instance.
+
+- `TestTerminal({ width, height })`: Headless terminal instance with `write(ansi)`, `renderText()`, `captureFrame()`, `getCell(x, y)`, `resize(w, h)`.
 - `MockKeyboard(terminal)`: ANSI keyboard sequence encoder.
 - `MockMouse(terminal)`: SGR 1006 mouse encoder.
-- `userEvent`: High-level interaction helper (`click`, `type`, `keyboard`, `scroll`, `paste`).
-- `PtyTestSession(options)`: Real pseudo-terminal process spawner for E2E testing.
+- `createUserEvent(terminal)`: High-level interaction helper (`click`, `type`, `pressKey`, `paste`, `scroll`).
+- `PtyTestSession(options)`: Real pseudo-terminal process spawner (requires optional `node-pty`).
 - `runBenchmark(options)`: Latency and throughput benchmarking harness.
