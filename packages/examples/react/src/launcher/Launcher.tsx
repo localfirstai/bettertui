@@ -31,7 +31,7 @@ export function Launcher() {
   useKeyboard((key) => {
     if (key.name === "c" && key.ctrl) {
       renderer.destroy();
-      return;
+      process.exit(0);
     }
     if (activeExample && key.name === "escape") {
       setActiveExample(null);

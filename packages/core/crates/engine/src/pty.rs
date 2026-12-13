@@ -178,6 +178,12 @@ impl PtyProcess {
         }
     }
 
+    /// Takes ownership of the PTY reader stream so callers can drain output on
+    /// a dedicated thread without blocking process lifecycle checks.
+    pub fn take_reader(&mut self) -> Option<Box<dyn Read + Send>> {
+        self.reader.take()
+    }
+
     pub fn write(&mut self, data: &[u8]) -> Result<usize, PtyError> {
         if let Some(ref mut writer) = self.writer {
             writer.write(data).map_err(|e| PtyError::WriteFailed(e.to_string()))

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Validates relative markdown links and anchor references across the docs tree
 // and root documentation files. Run via `pnpm check:docs`.
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 const root = process.cwd();
@@ -78,14 +78,11 @@ let broken = 0;
 
 for (const file of mdFiles) {
   const text = readFileSync(file, "utf8");
-  let m = linkRe.exec(text);
-  while (m !== null) {
+  for (const m of text.matchAll(linkRe)) {
     const target = m[1].trim();
     if (!target || target.startsWith("http") || target.startsWith("#")) {
-      m = linkRe.exec(text);
       continue;
     }
-    // Strip anchor.
     const [pathPart] = target.split("#");
     if (!pathPart) continue;
     const resolved = resolve(dirname(file), pathPart);

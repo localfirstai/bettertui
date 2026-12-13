@@ -1,6 +1,5 @@
-import { withTerminal } from "@microsoft/tui-test/test";
 import { describe, it } from "vitest";
-import { bunCommand, VANILLA_EXAMPLES } from "./exampleCatalog";
+import { bunProgram, VANILLA_EXAMPLES } from "./exampleCatalog";
 import { bootExpectAndQuit } from "./helpers";
 
 /**
@@ -11,9 +10,7 @@ import { bootExpectAndQuit } from "./helpers";
 describe("vanilla examples — boot smoke (bun)", () => {
   for (const example of VANILLA_EXAMPLES) {
     it(`boots and quits cleanly: ${example.id}`, async () => {
-      await withTerminal({}, async (terminal) => {
-        await bootExpectAndQuit(terminal, bunCommand(example.modulePath), example.marker);
-      });
+      await bootExpectAndQuit(bunProgram(example.modulePath), example.marker);
     });
   }
 });

@@ -1,0 +1,88 @@
+---
+source: crates/engine/tests/snapshot_test.rs
+expression: props
+---
+LayoutProps {
+    display: Flex,
+    position: Relative,
+    direction: Column,
+    flex_wrap: NoWrap,
+    justify: FlexStart,
+    align: Stretch,
+    align_content: None,
+    align_self: None,
+    flex_grow: 1.0,
+    flex_shrink: 1.0,
+    flex_basis: None,
+    gap: Some(
+        Gap {
+            row: 1.0,
+            column: 1.0,
+        },
+    ),
+    padding: Some(
+        RectValues {
+            top: Some(
+                2.0,
+            ),
+            right: Some(
+                2.0,
+            ),
+            bottom: Some(
+                2.0,
+            ),
+            left: Some(
+                2.0,
+            ),
+        },
+    ),
+    margin: Some(
+        RectValues {
+            top: Some(
+                0.0,
+            ),
+            right: Some(
+                1.0,
+            ),
+            bottom: Some(
+                0.0,
+            ),
+            left: Some(
+                1.0,
+            ),
+        },
+    ),
+    border: None,
+    width: Some(
+        Points(
+            80.0,
+        ),
+    ),
+    height: Some(
+        Percent(
+            50.0,
+        ),
+    ),
+    min_width: Some(
+        Points(
+            20.0,
+        ),
+    ),
+    min_height: None,
+    max_width: None,
+    max_height: Some(
+        Points(
+            100.0,
+        ),
+    ),
+    inset: None,
+    aspect_ratio: Some(
+        1.5,
+    ),
+    overflow: Some(
+        Hidden,
+    ),
+    box_sizing: Some(
+        BorderBox,
+    ),
+}

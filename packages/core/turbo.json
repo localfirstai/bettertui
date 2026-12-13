@@ -1,0 +1,45 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build:native": {
+      "inputs": [
+        "crates/**",
+        "Cargo.toml",
+        "Cargo.lock",
+        "scripts/buildNativeLocal.ts",
+        "package.json",
+        "!crates/**/target/**",
+        "!crates/engine/index.d.ts"
+      ],
+      "outputs": ["dist/*.node", "dist/index.d.ts", "crates/engine/index.d.ts"],
+      "passThroughEnv": ["BETTERTUI_SKIP_NATIVE_BUILD"]
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "crates/**",
+        "Cargo.toml",
+        "Cargo.lock",
+        "scripts/buildNativeLocal.ts",
+        "!crates/**/target/**",
+        "!crates/engine/index.d.ts"
+      ],
+      "outputs": ["dist/**"],
+      "passThroughEnv": ["BETTERTUI_SKIP_NATIVE_BUILD"]
+    },
+    "test": {
+      "dependsOn": ["^build", "build"]
+    },
+    "test:unit": {
+      "dependsOn": ["^build", "build"]
+    },
+    "test:integration": {
+      "dependsOn": ["^build", "build"]
+    },
+    "test:coverage": {
+      "dependsOn": ["^build", "build"]
+    }
+  }
+}
